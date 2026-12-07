@@ -231,6 +231,62 @@ _OVERLAY_JS = r"""
 """
 
 
+# Privacy: what the bot's browser must not send to anyone ------------------------------------------
+# Chrome features that send typed text or page content to Google, turned off in the cockpit profile.
+CHROME_PRIVACY_ARGS = [
+    "--disable-blink-features=AutomationControlled",
+    "--disable-sync",                # no Chrome Sync of history, autofill or passwords
+    "--disable-breakpad",            # no crash reports (they can hold page memory)
+    "--no-pings",
+    "--disk-cache-size=1",           # keep no copies of portal pages on disk
+    "--no-first-run", "--no-default-browser-check",
+    "--disable-features=Translate,AutofillServerCommunication,OptimizationHints,MediaRouter,OptimizationGuideModelDownloading",
+]
+CHROME_PRIVACY_PREFS = {
+    "spellcheck": {"use_spelling_service": False},          # Enhanced spell check sends typed text to Google
+    "translate": {"enabled": False},
+    "search": {"suggest_enabled": False},
+    "alternate_error_pages": {"enabled": False},
+    "url_keyed_anonymized_data_collection": {"enabled": False},
+    "safebrowsing": {"enhanced": False, "scout_reporting_enabled": False},
+    "autofill": {"enabled": False, "profile_enabled": False, "credit_card_enabled": False},  # no saved form entries
+    "credentials_enable_service": False, "credentials_enable_autosignin": False,
+    "profile": {"password_manager_enabled": False},
+    "signin": {"allowed_on_next_startup": True},
+    "browser": {"has_seen_welcome_page": True},
+}
+
+
+def _merge(base: dict, extra: dict) -> dict:
+    for k, v in extra.items():
+        base[k] = _merge(base.get(k) if isinstance(base.get(k), dict) else {}, v) if isinstance(v, dict) else v
+    return base
+
+
+def harden_profile(profile_dir: Path) -> None:
+    """Writes the privacy settings into the cockpit profile before Chrome starts (Chrome reads them at launch)."""
+    prefs = profile_dir / "Default" / "Preferences"
+    prefs.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        data = json.loads(prefs.read_text(encoding="utf-8")) if prefs.exists() else {}
+    except (OSError, ValueError):
+        data = {}
+    prefs.write_text(json.dumps(_merge(data, CHROME_PRIVACY_PREFS)), encoding="utf-8")
+
+
+def purge_local_files(files_dir: Path = config.FILES_DIR, log_dir: Path = config.LOG_DIR) -> None:
+    """Deletes downloaded dispute documents (copies of Prep Studio files) and logs past their retention."""
+    import shutil
+    shutil.rmtree(files_dir, ignore_errors=True)
+    cutoff = time.time() - config.LOG_RETENTION_DAYS * 86400
+    for f in log_dir.glob("bot-*.jsonl") if log_dir.exists() else []:
+        try:
+            if f.stat().st_mtime < cutoff:
+                f.unlink()
+        except OSError:
+            pass
+
+
 # The bot --------------------------------------------------------------------------------------------
 class IDRBot:
     """The co-pilot. Call tick() repeatedly; it never blocks for long and never clicks navigation."""
@@ -277,27 +333,28 @@ class IDRBot:
         self.state = BotState.LAUNCHING
         self.profile_dir.mkdir(parents=True, exist_ok=True)
         self._pw = sync_playwright().start()
+        harden_profile(self.profile_dir)
         options: dict[str, Any] = {
             "user_data_dir": str(self.profile_dir), "headless": self.headless, "slow_mo": self.slow_mo,
             "viewport": config.VIEWPORT, "accept_downloads": False,
             # Google sign-in refuses browsers that announce automation.
-            "ignore_default_args": ["--enable-automation"], "args": ["--disable-blink-features=AutomationControlled"],
+            "ignore_default_args": ["--enable-automation"],
+            "args": CHROME_PRIVACY_ARGS,
         }
         if config.CHROMIUM_EXECUTABLE:
             options["executable_path"] = config.CHROMIUM_EXECUTABLE
-            self.context = self._pw.chromium.launch_persistent_context(**options)
+            channel = "chromium (IDR_CHROMIUM_EXECUTABLE)"
+        elif config.BROWSER_CHANNEL in ("chrome", "msedge"):
+            options["channel"] = channel = config.BROWSER_CHANNEL
         else:
-            channels = {"auto": ["chrome", None], "chromium": [None]}.get(config.BROWSER_CHANNEL, [config.BROWSER_CHANNEL])
-            last: Optional[Exception] = None
-            for channel in channels:
-                try:
-                    self.context = self._pw.chromium.launch_persistent_context(**options, **({"channel": channel} if channel else {}))
-                    self.log("browser_started", f"{channel or 'chromium'} profile={self.profile_dir} slow_mo={self.slow_mo}ms")
-                    break
-                except Exception as exc:  # Chrome not installed: fall back to Playwright's Chromium
-                    last = exc
-            if self.context is None:
-                raise BotError(f"Could not open a browser: {last}")
+            channel = "chromium"
+        try:
+            self.context = self._pw.chromium.launch_persistent_context(**options)
+        except Exception as exc:
+            name = {"chrome": "Google Chrome", "msedge": "Microsoft Edge"}.get(config.BROWSER_CHANNEL, "the browser")
+            raise BotError(f"Could not open {name}. Install it (or close a cockpit window that is already open), "
+                           f"then try again. ({str(exc).splitlines()[0]})") from exc
+        self.log("browser_started", f"{channel}, cockpit profile, slow_mo={self.slow_mo}ms")
         self.context.set_default_timeout(config.ACTION_TIMEOUT_MS)
         self.context.set_default_navigation_timeout(config.NAVIGATION_TIMEOUT_MS)
         self.context.add_init_script(_OVERLAY_JS.replace("%HOSTS%", json.dumps(list(config.ALLOWED_PORTAL_HOSTS))))
@@ -312,6 +369,8 @@ class IDRBot:
             return False
 
     def close(self) -> None:
+        if self.plan:
+            delete_files(self.plan.id, self.files_dir)
         if self.context is not None:
             try:
                 self.context.close()
@@ -386,13 +445,15 @@ class IDRBot:
         return plan
 
     def assign(self, plan: FillPlan, files: dict[str, Path]) -> list[str]:
+        if self.plan and self.plan.id != plan.id:
+            delete_files(self.plan.id, self.files_dir)  # only one dispute's documents on disk at a time
         self._reset_dispute()
         self.plan, self.files = plan, files
         self.log.dispute_id = plan.id
         self.problems = plan_problems(plan, files)
         self.started_at = time.time()
         if self.problems:
-            self.log("plan_problems", "; ".join(self.problems), level="WARNING")
+            self.log("plan_problems", f"{len(self.problems)} problem(s); shown in the cockpit, not logged", level="WARNING")
             self.message = "Fix these in Prep Studio first. The bot fills nothing until they are fixed."
         else:
             self.message = "Ready. Go to the first page of the form; the bot fills each page you open."
@@ -402,6 +463,7 @@ class IDRBot:
 
     def clear(self) -> None:
         if self.plan:
+            delete_files(self.plan.id, self.files_dir)
             self.log("cleared", self.plan.id)
         self._reset_dispute()
         self.log.dispute_id = None
@@ -417,7 +479,7 @@ class IDRBot:
         while self._events:
             ev = self._events.pop(0)
             action, value = ev.get("action"), str(ev.get("value") or "")
-            self.log("panel", f"{action} {value}".strip())
+            self.log("panel", action + (f" {value.strip().upper()[:40]}" if action == "reference" else ""))
             try:
                 if action == "reference":
                     self.load_reference(value)
@@ -431,7 +493,7 @@ class IDRBot:
             except Exception as exc:
                 self.error = str(exc)
                 self.message = str(exc)
-                self.log("panel_error", str(exc), level="ERROR")
+                self.log("panel_error", type(exc).__name__, level="ERROR")
                 if self.plan is None:
                     self.state = BotState.WAITING_FOR_REFERENCE
 
@@ -469,7 +531,7 @@ class IDRBot:
             if "closed" in str(exc).lower():
                 return self.status()
             self.error = f"{type(exc).__name__}: {exc}".split("\n")[0]
-            self.log("tick_error", self.error, level="ERROR")
+            self.log("tick_error", type(exc).__name__, level="ERROR")
         self._update_overlay(page)
         return self.status()
 
@@ -538,7 +600,7 @@ class IDRBot:
             if self.filled_line != index:
                 self.filled_line = index
                 self.message = f"All {len(plan.lines)} line(s) are saved. Click Save Item & Continue (with the form empty)."
-                self.log("lines_done", self.message)
+                self.log("lines_done", f"{len(plan.lines)} line(s)")
             return
         if self.filled_line == index and saved is None:
             return
@@ -613,7 +675,7 @@ class IDRBot:
             loc = self._locate(scope, f)
         except Exception as exc:
             msg = str(exc).split("\n")[0]
-            self.log("field_not_found", f"{f.key}: {msg}", level="WARNING")
+            self.log("field_not_found", f.key, level="WARNING")
             return FieldResult(f.key, f.label, expected, "", "not_found", msg)
         try:
             result = self._set(page, loc, f, force)
@@ -621,10 +683,10 @@ class IDRBot:
             raise
         except Exception as exc:
             msg = str(exc).split("\n")[0]
-            self.log("field_error", f"{f.key}: {msg}", level="ERROR")
+            self.log("field_error", f"{f.key}: {type(exc).__name__}", level="ERROR")
             return FieldResult(f.key, f.label, expected, "", "error", msg)
         level = "INFO" if result.ok else "WARNING"
-        self.log("field", f"{f.key} {result.status}: {result.expected!r}" + (f" (portal shows {result.actual!r})" if result.status == "differs" else ""), level=level)
+        self.log("field", f"{f.key} {result.status}", level=level)  # never the value
         return result
 
     # Locating -----------------------------------------------------------------------------------------
@@ -829,7 +891,7 @@ class IDRBot:
         self._assert_safe(loc)
         loc.set_input_files([str(p) for p in paths])
         names = loc.evaluate("e => Array.from(e.files || []).map(x => x.name)")
-        self.log("attach", ", ".join(f"{p.name} ({p.stat().st_size / 1024:.0f} KB)" for p in paths))
+        self.log("attach", f"{f.key}: {len(paths)} file(s), {sum(p.stat().st_size for p in paths) / 1024:.0f} KB")
         ok = sorted(names) == sorted(wanted)
         return FieldResult(f.key, f.label, ", ".join(wanted), ", ".join(names), "filled" if ok else "error")
 
@@ -850,7 +912,7 @@ class IDRBot:
             [list(sel.NEVER_CLICK), sel.NAV_WORDS],
         )
         if not info["ok"]:
-            self.log("blocked", f"refused to touch <{info['tag']} type={info['type']} role={info['role']}> {info['text']!r}", level="ERROR")
+            self.log("blocked", f"refused to touch <{info['tag']} type={info['type']} role={info['role']}>", level="ERROR")
             raise UnsafeClick(f"The bot only fills inputs. It refused <{info['tag']}> {info['text']!r}.")
 
     # Review and confirmation --------------------------------------------------------------------------
@@ -998,6 +1060,7 @@ class BotWorker(threading.Thread):
                 return out
 
     def run(self) -> None:
+        purge_local_files()  # documents left by a cockpit that was closed mid-dispute
         self.bot = IDRBot(log=ActionLog(sink=self.logs.put), **self.kwargs)
         while True:
             try:
@@ -1009,7 +1072,7 @@ class BotWorker(threading.Thread):
                 try:
                     fut.set_result(getattr(self.bot, method)(*args))
                 except Exception as exc:
-                    self.bot.log("command_error", f"{method}: {exc}", level="ERROR")
+                    self.bot.log("command_error", f"{method}: {type(exc).__name__}", level="ERROR")
                     fut.set_exception(exc)
             self._tick()
             if self._stop.is_set():

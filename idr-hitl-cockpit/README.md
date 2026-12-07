@@ -7,12 +7,17 @@ you, page by page, from the dispute already prepared in **IDR Prep Studio**.
 - **The bot** watches the portal page on screen, recognizes it, and fills that page's empty fields and
   documents. It never clicks a button or a link, and it never changes something you typed.
 
+**Privacy:** dispute data goes only between Prep Studio (your Google Workspace), this PC and the
+CMS portal, using your installed Google Chrome. See [PRIVACY.md](PRIVACY.md) for the full data flow
+and the compliance checklist.
+
 ## Start it (Windows)
 
 1. Unzip the folder anywhere (for example your Desktop).
 2. Double-click **Start IDR Cockpit.bat**.
    - The first time it sets itself up (a few minutes). Later it starts in seconds.
    - If it says Python is missing, install Python 3.12 from python.org (tick **Add python.exe to PATH**), then double-click again.
+   - It needs Google Chrome installed. The bot uses Chrome with its own cockpit profile (your everyday tabs and accounts stay separate).
 3. The cockpit opens in your browser at http://localhost:8501. Keep the black window open; closing it stops the cockpit.
 
 First time only: open **Settings** in the left sidebar, paste the **Prep Studio web app URL**
@@ -70,7 +75,7 @@ Prep Studio README, section *IDR Cockpit (bot bridge)*.
 ## For developers
 
 ```bash
-pip install -r requirements.txt && python -m playwright install chromium
+pip install -r requirements.txt     # uses installed Chrome
 pytest                      # headed (needs a display)
 IDR_HEADLESS=1 pytest       # no display
 node tools/prep_studio_sim.js   # regenerate demo data by running Prep Studio's own Code.gs

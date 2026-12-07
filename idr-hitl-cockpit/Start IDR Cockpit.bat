@@ -27,12 +27,12 @@ if errorlevel 1 (
   copy /y requirements.txt ".venv\requirements.installed" >nul
 )
 
-rem 3. A browser for the bot (Google Chrome is used when installed; this is the fallback)
-if not exist ".venv\chromium.installed" (
-  echo   Downloading the bot browser...
-  "%VPY%" -m playwright install chromium || goto fail
-  echo ok> ".venv\chromium.installed"
-)
+rem 3. The bot uses your installed Google Chrome (its own cockpit profile). No browser is downloaded.
+set "CHROME="
+if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" set "CHROME=1"
+if exist "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" set "CHROME=1"
+if exist "%LocalAppData%\Google\Chrome\Application\chrome.exe" set "CHROME=1"
+if not defined CHROME goto nochrome
 
 rem 4. Skip Streamlit's first-run email question
 if not exist "%USERPROFILE%\.streamlit\credentials.toml" (
@@ -43,7 +43,7 @@ if not exist "%USERPROFILE%\.streamlit\credentials.toml" (
 
 rem 5. Start the cockpit; it opens in your browser
 echo.
-echo   The cockpit opens in your browser at http://localhost:8501
+echo   The cockpit opens in your browser at http://localhost:8501 (this PC only)
 echo   Keep this window open while you work. Close it to stop the cockpit.
 echo.
 "%VPY%" -m streamlit run cockpit_app.py --server.port 8501 --server.headless false
@@ -55,6 +55,13 @@ echo   Python 3.11 or newer is not installed.
 echo   Install it from https://www.python.org/downloads/ and tick "Add python.exe to PATH",
 echo   or run:  winget install Python.Python.3.12
 echo   Then double-click this file again.
+echo.
+pause
+goto end
+
+:nochrome
+echo   Google Chrome is not installed on this PC. The bot uses Chrome.
+echo   Install Chrome (ask IT if your PC is managed), then double-click this file again.
 echo.
 pause
 goto end

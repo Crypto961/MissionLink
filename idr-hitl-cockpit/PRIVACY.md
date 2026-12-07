@@ -1,0 +1,77 @@
+# IDR Cockpit: where dispute data goes (PHI data flow)
+
+For the compliance officer and IT. This describes what the software does. It is not a HIPAA
+certification: compliance also depends on your Business Associate Agreements (BAAs), devices,
+accounts and policies (see the checklist at the end).
+
+## Summary
+
+The cockpit adds **no new service** that receives dispute data. Dispute data (PHI) moves only between:
+
+1. **IDR Prep Studio**, your Google Workspace Apps Script web app, where the data already lives
+   (Google Sheets and Drive), and
+2. **The CMS IDR portal**, where the US desk files it today,
+
+through **this PC**, using your installed **Google Chrome**. Everything else runs on this PC.
+
+## Data flow
+
+| Step | From → to | What | How |
+| --- | --- | --- | --- |
+| Read a dispute | Prep Studio (Google Workspace) → this PC | Field values and the dispute's portal documents | Chrome, signed in with your Workspace account; Prep Studio checks your US Member / Admin role on every call |
+| Fill the form | this PC → CMS portal | The same values and documents the US desk types and uploads today | Chrome, on the portal page you opened |
+| Mark as filed | this PC → Prep Studio | DISP number, the Notice PDF, notice date and method | Same function as the copy desk's Mark as filed |
+
+Nothing else receives dispute data. The cockpit has no database and no API keys, and it does not
+call any other website.
+
+## What stays on this PC, and for how long
+
+| What | Where | Kept |
+| --- | --- | --- |
+| Downloaded dispute documents | `data/files/<dispute>/` | Deleted after Mark as filed, when you change dispute, when the browser closes, and at every cockpit start |
+| Values on screen | Memory of the cockpit (Streamlit) | Until the cockpit window is closed |
+| Activity log | `logs/bot-YYYYMMDD.jsonl` | No PHI: field keys, statuses, counts, dispute reference and DISP number only (a test enforces it). Deleted after 90 days (`IDR_LOG_RETENTION_DAYS`) |
+| Sign-in cookies | `browser_profile/` (the cockpit's own Chrome profile) | Until you delete the folder; keeps Google and portal sign-in |
+| Settings | `cockpit_settings.json` | Prep Studio URL and similar; no PHI |
+
+## Local only
+
+- The cockpit page is served by this PC only (`localhost`). Other computers on the network cannot open it.
+- Streamlit usage statistics are off. No logo, font or script is loaded from the internet.
+- The panel on the portal page is built inside the page; it loads nothing from outside.
+
+## The bot's Chrome profile
+
+The bot uses your installed Google Chrome with a separate profile folder (`browser_profile/`), so it
+never sees your everyday tabs, bookmarks or other accounts. In that profile these Chrome features are
+turned off, because they can send typed text or page content to Google:
+
+- Chrome Sync (history, autofill, passwords)
+- Enhanced spell check (sends typed text to Google)
+- Translate, search suggestions, "make searches and browsing better", navigation error suggestions
+- Saving addresses, payment cards and form entries; saving passwords
+- Crash reports (they can contain page memory) and the disk cache of pages
+
+Safe Browsing stays on in standard mode (it checks website addresses, not form content).
+
+Why not your everyday Chrome profile: Chrome does not allow automation of the profile you browse with,
+and it would give the bot your other tabs and accounts. Sign in to the cockpit profile with the same
+Workspace account; your organization's Chrome policies apply to it once you sign in.
+
+## Not PHI, but leaves the PC (setup only)
+
+- First start downloads Python packages from PyPI (software only).
+- The code is kept on GitHub. It holds only synthetic demo data (DEMO claim numbers). Real data folders
+  (`data/`, `logs/`, `browser_profile/`, `cockpit_settings.json`) are excluded from git.
+
+## Checklist for compliance
+
+- [ ] Google Workspace BAA signed, and it covers the Google services Prep Studio uses (Sheets, Drive,
+      and Apps Script web apps). Ask your Workspace admin.
+- [ ] US desk PCs: full-disk encryption (BitLocker), screen lock, current Windows and Chrome updates.
+- [ ] Each US desk user signs in with their own Workspace account and their own IDR portal account.
+- [ ] Prep Studio Users tab: only the people who need it are US Members or Admins.
+- [ ] Never paste real dispute data into email, chat, tickets or AI tools (including AI assistants
+      used to build or support this software). Use the Demo mode or synthetic data for support.
+- [ ] When a PC is reassigned, delete the cockpit folder (it holds the profile and sign-in cookies).

@@ -222,3 +222,37 @@ def test_worker_thread(tmp_path):
     finally:
         w.shutdown()
         w.join(timeout=30)
+
+
+def test_logs_hold_no_dispute_values(bot):
+    """PHI stays out of the activity log: no claim numbers, amounts, dates, names, addresses or file names."""
+    drive_to_review(bot, "IDR-DEMO-009")
+    text = bot.log.path.read_text(encoding="utf-8")
+    plan = bot.plan
+    values = set()
+    for f in plan.all_fields():
+        if isinstance(f.value, str) and len(f.value) >= 4 and f.type not in ("radio", "select", "check", "checkboxes"):
+            values.add(f.value)
+        values.update(d.name for d in f.files)
+    leaked = sorted(v for v in values if v in text)
+    assert leaked == [], leaked
+
+
+def test_documents_are_removed_when_the_dispute_changes(bot):
+    page = bot.portal_page()
+    page.click("#start-dispute")
+    bot.load_reference("IDR-DEMO-005")
+    first = bot.files_dir / "IDR-DEMO-005"
+    assert first.exists()
+    bot.load_reference("IDR-DEMO-006")
+    assert not first.exists() and (bot.files_dir / "IDR-DEMO-006").exists()
+    bot.clear()
+    assert not (bot.files_dir / "IDR-DEMO-006").exists()
+
+
+def test_cockpit_profile_privacy_settings(bot):
+    import json
+    prefs = json.loads((bot.profile_dir / "Default" / "Preferences").read_text(encoding="utf-8"))
+    assert prefs["spellcheck"]["use_spelling_service"] is False
+    assert prefs["autofill"]["profile_enabled"] is False and prefs["credentials_enable_service"] is False
+    assert prefs["translate"]["enabled"] is False and prefs["search"]["suggest_enabled"] is False

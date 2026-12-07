@@ -81,9 +81,9 @@ BROWSER_PROFILE_DIR = Path(_env("IDR_BROWSER_PROFILE", str(BASE_DIR / "browser_p
 SLOW_MO_MS = _env_int("IDR_SLOW_MO_MS", 150)
 # Production is always headed. Tests and CI set IDR_HEADLESS=1.
 HEADLESS = _env_bool("IDR_HEADLESS", False)
-# "auto": use installed Google Chrome when there is one (Google sign-in works best there), else Playwright's Chromium.
-# "chrome" or "msedge": that browser only. "chromium": Playwright's Chromium only.
-BROWSER_CHANNEL = _env("IDR_BROWSER_CHANNEL", "auto").strip().lower()
+# "chrome" (default): your installed Google Chrome, with the cockpit's own profile folder. Nothing is downloaded.
+# "msedge": installed Microsoft Edge. "chromium": Playwright's Chromium (needs `playwright install chromium`).
+BROWSER_CHANNEL = _env("IDR_BROWSER_CHANNEL", "chrome").strip().lower()
 # Optional path to a Chromium binary (overrides the channel).
 CHROMIUM_EXECUTABLE = _env("IDR_CHROMIUM_EXECUTABLE", "") or None
 VIEWPORT = {"width": 1400, "height": 900}
@@ -93,4 +93,6 @@ DATA_DIR = BASE_DIR / "data"
 # Documents downloaded from Prep Studio for the dispute being filed. Deleted after Mark as filed.
 FILES_DIR = DATA_DIR / "files"
 LOG_DIR = BASE_DIR / "logs"
+# Activity logs hold no PHI (field keys, statuses and counts only). Older logs are deleted at start.
+LOG_RETENTION_DAYS = _env_int("IDR_LOG_RETENTION_DAYS", 90)
 MAX_DISPUTE_UPLOAD_MB = _env_int("IDR_MAX_UPLOAD_MB", 500)

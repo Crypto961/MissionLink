@@ -17,7 +17,7 @@ from models import CONFIRMATION_PATTERN
 
 st.set_page_config(page_title="IDR Cockpit", page_icon="🧭", layout="wide")
 
-LOGO_URL = "https://drive.google.com/thumbnail?id=18bqSCdjITeFAI8RmT6EAngDvhOV5cXmX&sz=w1000"
+LOGO = config.BASE_DIR / "assets" / "logo.png"  # optional local file; nothing is loaded from the internet
 STATUS_STYLE = {
     "filled": ("Filled", "#E3F8F0", "#047857"), "already": ("Already right", "#E3F5FC", "#00658B"),
     "differs": ("Differs: check", "#FEF3DC", "#6B4A00"), "blank": ("Blank in Prep Studio", "#F1F5F9", "#475569"),
@@ -79,7 +79,8 @@ def wait(method: str, *args, timeout: float = 120):
 
 # Sidebar: mode and settings --------------------------------------------------------------------------
 with st.sidebar:
-    st.image(LOGO_URL, width=160)
+    if LOGO.is_file():
+        st.image(str(LOGO), width=160)
     st.subheader("IDR Cockpit")
     mode = st.radio("Mode", ["Live: Prep Studio + CMS portal", "Demo on this computer"],
                     help="Demo uses a local copy of Prep Studio (synthetic disputes) and a local copy of the web form.")

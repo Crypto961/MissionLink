@@ -6,13 +6,13 @@ Studio reference number in the panel on the portal page, the bot recognizes each
 fills its empty fields from IDR Prep Studio. It never clicks a button or a link.
 
 ## Stack
-- Python 3.11+, Playwright sync API (Chrome or Chromium, persistent profile), Streamlit, Pydantic v2, pytest.
+- Python 3.11+, Playwright sync API driving the installed Google Chrome (own hardened profile), Streamlit, Pydantic v2, pytest.
 - Data source: IDR Prep Studio (Google Apps Script web app, v4.2+), read through `google.script.run` in
   the bot's own signed-in tab. No database, no API keys. Node is only needed to regenerate demo data.
 
 ## Commands
 - Windows users: double-click `Start IDR Cockpit.bat` (sets up `.venv` on first run, then starts).
-- Install by hand: `pip install -r requirements.txt && python -m playwright install chromium`
+- Install by hand: `pip install -r requirements.txt` (uses installed Chrome; `IDR_BROWSER_CHANNEL=chromium` needs `python -m playwright install chromium`)
 - Cockpit: `streamlit run cockpit_app.py` (sidebar: Live or Demo mode)
 - Tests: `pytest` (headed) · `IDR_HEADLESS=1 pytest` (no display) · `pytest -m "not browser"`
 - In a container without Playwright's browser build: `IDR_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`
@@ -48,13 +48,17 @@ fills its empty fields from IDR Prep Studio. It never clicks a button or a link.
 5. Production runs headed with `launch_persistent_context` on `./browser_profile` (Google and portal
    sign-in persist). `IDR_HEADLESS=1` is for tests only.
 6. Only `config.ALLOWED_PORTAL_HOSTS` and `script.google.com` (plus `file://` demo pages) are opened.
-7. Every bot action is logged (UI + `logs/` JSON lines). Never log document contents.
+7. PHI stays local or goes only to Prep Studio and the CMS portal (see `PRIVACY.md`). Every bot action
+   is logged (UI + `logs/` JSON lines) with field keys, statuses and counts only: never field values,
+   file names or document contents (`test_logs_hold_no_dispute_values`). No external assets, no new
+   services, Streamlit bound to localhost, Chrome profile hardened (`CHROME_PRIVACY_PREFS/ARGS`).
 8. Playwright objects stay on the `BotWorker` thread. Overlay callbacks only queue events; `tick()`
    handles them.
 9. Selectors only in `portal_selectors.py`. The bot finds fields by page heading, section title and
    label from the plan; `FIELD_OVERRIDES` (from codegen) wins over labels.
 10. No PHI in the repo: demo data is synthetic (DEMO claim numbers). `browser_profile*/`, `data/`
-    (downloaded documents, deleted after Mark as filed), `logs/` and `cockpit_settings.json` are git-ignored.
+    (downloaded documents: deleted after filing, on dispute change, on close and at start), `logs/`
+    and `cockpit_settings.json` are git-ignored.
 11. Mark as filed needs a person-confirmed `DISP-<digits>`, the Notice PDF, the notice date and method
     (same rules as Prep Studio's `markFiled`).
 

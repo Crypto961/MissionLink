@@ -143,7 +143,7 @@ class PrepStudio:
                     break
         if size is not None and offset != size:
             raise StudioError(f"{doc.name}: got {offset} of {size} bytes")
-        self.log("download", f"{doc.name} ({offset / 1024:.0f} KB)")
+        self.log("download", f"{doc.file_id} ({offset / 1024:.0f} KB)")  # file names can hold patient names: not logged
         return target
 
     def mark_filed(self, dispute_id: str, portal_number: str, pdf: bytes, pdf_name: str,
