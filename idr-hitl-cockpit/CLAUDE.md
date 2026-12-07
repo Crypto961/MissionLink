@@ -6,14 +6,15 @@ Studio reference number in the panel on the portal page, the bot recognizes each
 fills its empty fields from IDR Prep Studio. It never clicks a button or a link.
 
 ## Stack
-- Python 3.11+, Playwright sync API driving the installed Google Chrome (own hardened profile), Streamlit, Pydantic v2, pytest.
+- Python 3.11+, Playwright sync API driving the installed Google Chrome (own hardened profile), Pydantic v2, pytest.
+- UI: `ui/cockpit.html`, a local page in the bot's Chrome window. No web server, no open port, no Streamlit.
 - Data source: IDR Prep Studio (Google Apps Script web app, v4.2+), read through `google.script.run` in
   the bot's own signed-in tab. No database, no API keys. Node is only needed to regenerate demo data.
 
 ## Commands
 - Windows users: double-click `Start IDR Cockpit.bat` (sets up `.venv` on first run, then starts).
 - Install by hand: `pip install -r requirements.txt` (uses installed Chrome; `IDR_BROWSER_CHANNEL=chromium` needs `python -m playwright install chromium`)
-- Cockpit: `streamlit run cockpit_app.py` (sidebar: Live or Demo mode)
+- Cockpit: `python cockpit.py` (`--demo` starts in Demo mode; Live/Demo switch in the header)
 - Tests: `pytest` (headed) · `IDR_HEADLESS=1 pytest` (no display) · `pytest -m "not browser"`
 - In a container without Playwright's browser build: `IDR_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`
 - Regenerate demo data from the real Prep Studio code: `node tools/prep_studio_sim.js`
@@ -25,9 +26,11 @@ fills its empty fields from IDR Prep Studio. It never clicks a button or a link.
 - `prep_studio.py`: `PrepStudio` bridge. Only `config.PREP_STUDIO_FUNCTIONS` may be called.
 - `portal_selectors.py`: every portal DOM assumption (page headings, section titles, label aliases,
   overrides, line-item markers, never-click list). Named so it does not shadow stdlib `selectors`.
-- `bot_engine.py`: `IDRBot` (co-pilot: `tick()` detects the page and fills it; on-page panel) and
-  `BotWorker` (thread that owns Playwright; `call(method, *args)` returns a Future).
-- `cockpit_app.py`: Streamlit UI only, Prep Studio look. No Playwright, no validation rules.
+- `bot_engine.py`: `IDRBot` (co-pilot: `tick()` detects the page and fills it; on-page panel; privacy
+  hardening of the Chrome profile).
+- `cockpit.py`: `CockpitApp`, the single-thread loop: screen events -> `do_<action>` -> `bot.tick()` -> `render()`.
+- `ui/cockpit.html`: the cockpit screen (Prep Studio look). Calls `window.cockpit(action, data)`, a
+  binding on that tab only; Python redraws it with `window.render(state)`. Loads nothing external (CSP).
 - `demo/`: local Prep Studio (`mock_prep_studio*.html` + generated `prep_studio_demo.*`) and a local
   7-page copy of the form (`mock_idr_portal.html`). Tests and Demo mode use these only.
 - `tools/prep_studio_sim.js`: runs Prep Studio's Code.gs + DemoData.gs in Node with in-memory
@@ -51,9 +54,10 @@ fills its empty fields from IDR Prep Studio. It never clicks a button or a link.
 7. PHI stays local or goes only to Prep Studio and the CMS portal (see `PRIVACY.md`). Every bot action
    is logged (UI + `logs/` JSON lines) with field keys, statuses and counts only: never field values,
    file names or document contents (`test_logs_hold_no_dispute_values`). No external assets, no new
-   services, Streamlit bound to localhost, Chrome profile hardened (`CHROME_PRIVACY_PREFS/ARGS`).
-8. Playwright objects stay on the `BotWorker` thread. Overlay callbacks only queue events; `tick()`
-   handles them.
+   services, no listening port, Chrome profile hardened (`CHROME_PRIVACY_PREFS/ARGS`).
+8. One thread owns Playwright (`CockpitApp.run`). Binding callbacks (cockpit screen, portal panel)
+   only queue events; `step()` handles them. The portal panel's binding accepts only portal pages; the
+   screen's binding exists only on the cockpit tab.
 9. Selectors only in `portal_selectors.py`. The bot finds fields by page heading, section title and
    label from the plan; `FIELD_OVERRIDES` (from codegen) wins over labels.
 10. No PHI in the repo: demo data is synthetic (DEMO claim numbers). `browser_profile*/`, `data/`

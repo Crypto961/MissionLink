@@ -30,15 +30,17 @@ call any other website.
 | What | Where | Kept |
 | --- | --- | --- |
 | Downloaded dispute documents | `data/files/<dispute>/` | Deleted after Mark as filed, when you change dispute, when the browser closes, and at every cockpit start |
-| Values on screen | Memory of the cockpit (Streamlit) | Until the cockpit window is closed |
+| Values on screen | Memory of the cockpit program and its Chrome tab | Until the cockpit window is closed |
 | Activity log | `logs/bot-YYYYMMDD.jsonl` | No PHI: field keys, statuses, counts, dispute reference and DISP number only (a test enforces it). Deleted after 90 days (`IDR_LOG_RETENTION_DAYS`) |
 | Sign-in cookies | `browser_profile/` (the cockpit's own Chrome profile) | Until you delete the folder; keeps Google and portal sign-in |
 | Settings | `cockpit_settings.json` | Prep Studio URL and similar; no PHI |
 
 ## Local only
 
-- The cockpit page is served by this PC only (`localhost`). Other computers on the network cannot open it.
-- Streamlit usage statistics are off. No logo, font or script is loaded from the internet.
+- The cockpit screen is a local file shown in the bot's Chrome window. There is no web server and no
+  open network port, so no other computer (or other program) can open it.
+- The screen loads nothing from the internet (its Content Security Policy blocks it). It reaches the
+  cockpit program only through a channel attached to that one tab; the portal page cannot use it.
 - The panel on the portal page is built inside the page; it loads nothing from outside.
 
 ## The bot's Chrome profile

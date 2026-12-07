@@ -18,16 +18,16 @@ and the compliance checklist.
    - The first time it sets itself up (a few minutes). Later it starts in seconds.
    - If it says Python is missing, install Python 3.12 from python.org (tick **Add python.exe to PATH**), then double-click again.
    - It needs Google Chrome installed. The bot uses Chrome with its own cockpit profile (your everyday tabs and accounts stay separate).
-3. The cockpit opens in your browser at http://localhost:8501. Keep the black window open; closing it stops the cockpit.
+3. The cockpit opens in its own Chrome window. Keep the black window open; closing the cockpit's Chrome window stops it.
 
-First time only: open **Settings** in the left sidebar, paste the **Prep Studio web app URL**
-(the address you use for Prep Studio, ending in `/exec`), click **Save settings**, then close the black window and start again.
+First time only: open **Settings** (step 1 on the cockpit page), paste the **Prep Studio web app URL**
+(the address you use for Prep Studio, ending in `/exec`) and click **Save settings**.
 
 ## File a dispute
 
-1. In the cockpit, click **Connect Prep Studio**. A browser window opens (the bot's own window).
+1. In the cockpit, click **Connect Prep Studio**. Prep Studio opens in the next tab.
    Sign in with your work Google account the first time. You must be a **US Member** or **Admin** in Prep Studio.
-2. Click **Open the portal**. In that same window, sign in to the IDR portal, then click **Start a Dispute**.
+2. Click **Open the portal** (another tab in the same window). Sign in to the IDR portal, then click **Start a Dispute**.
 3. A small **IDR Cockpit** panel sits at the bottom right of the portal page. Type the Prep Studio
    reference number (for example `IDR-261207-AB12`) and click **Start**. You can also pick it from the
    US desk queue in the cockpit and click **Use this dispute**.
@@ -49,7 +49,7 @@ The portal times out after 60 minutes and saves nothing; the cockpit warns you f
 
 ## Try it without Prep Studio or the portal
 
-Choose **Demo on this computer** in the sidebar. A local copy of Prep Studio (6 synthetic disputes)
+Click **Demo** in the cockpit's header (or start it with `python cockpit.py --demo`). A local copy of Prep Studio (6 synthetic disputes)
 and a local copy of the 7-page form open instead. Nothing leaves your PC. Steps 1 to 8 are the same.
 
 ## Map the real portal (one time, with IT or the team lead)

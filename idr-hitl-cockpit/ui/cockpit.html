@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>IDR Cockpit</title>
+<style>
+  :root { --navy:#003B5C; --cyan:#00A3E0; --red:#E31B23; --green:#10B981; --gold:#F59E0B; --slate:#94A3B8; --page:#F8FAFC;
+    --line:#DCE3EA; --text2:#475569; --cyan-t:#E3F5FC; --green-t:#E3F8F0; --red-t:#FDE8E9; --gold-t:#FEF3DC; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, 'Segoe UI', Arial, sans-serif; background:var(--page); color:var(--navy); font-size:14px; line-height:1.45; }
+  header { background:var(--navy); color:#fff; padding:12px 24px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:5; }
+  header .n { font-weight:800; font-size:17px; } .pill { background:var(--cyan); color:#fff; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; }
+  .pill.demo { background:var(--gold); } header .who { margin-left:auto; font-size:12px; color:#C8D6E0; }
+  .seg { display:flex; background:rgba(255,255,255,.12); border-radius:8px; padding:2px; margin-left:16px; }
+  .seg button { background:none; border:0; color:#C8D6E0; padding:5px 10px; border-radius:6px; font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
+  .seg button.on { background:#fff; color:var(--navy); }
+  .banner { padding:9px 24px; font-weight:600; font-size:13px; text-align:center; border-bottom:1px solid var(--line); }
+  .banner.error { background:var(--red-t); color:#9B1C1C; } .banner.ok { background:var(--green-t); color:#047857; } .banner.busy { background:var(--cyan-t); color:#00658B; }
+  main { max-width:1280px; margin:0 auto; padding:18px 24px 40px; display:grid; grid-template-columns: 5fr 7fr; gap:18px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:16px; }
+  .full { grid-column: 1 / -1; }
+  h2 { font-size:15px; margin:0 0 4px; display:flex; align-items:center; gap:8px; }
+  .step { width:22px; height:22px; border-radius:50%; background:var(--navy); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+  .sub { color:var(--text2); font-size:12.5px; margin:0 0 12px; }
+  button.b { background:var(--cyan); color:#fff; border:0; border-radius:8px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; }
+  button.b.sec { background:var(--cyan-t); color:var(--navy); } button.b.ok { background:var(--green); } button.b.small { padding:5px 10px; font-size:12px; }
+  button.b:disabled { opacity:.45; cursor:not-allowed; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  label.l { display:block; font-size:12.5px; font-weight:600; margin:10px 0 4px; }
+  input[type=text], input[type=date], select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; color:var(--navy); background:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text2); border-bottom:1px solid var(--line); padding:6px 8px; }
+  td { border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }
+  td.nw { white-space:nowrap; }
+  .badge { padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:600; white-space:nowrap; }
+  .b-window { background:var(--gold-t); color:#6B4A00; } .b-early { background:#F1F5F9; color:var(--text2); } .b-late { background:var(--red-t); color:#9B1C1C; }
+  .s-filled { background:var(--green-t); color:#047857; } .s-already { background:var(--cyan-t); color:#00658B; } .s-differs { background:var(--gold-t); color:#6B4A00; }
+  .s-blank, .s-skipped { background:#F1F5F9; color:var(--text2); } .s-not_found, .s-error { background:var(--red-t); color:#9B1C1C; }
+  .kpis { display:grid; grid-template-columns: 1.1fr 1.6fr .8fr; gap:12px; margin:6px 0 12px; }
+  .kv { color:var(--text2); font-size:11px; text-transform:uppercase; letter-spacing:.05em; } .big { font-size:18px; font-weight:800; }
+  .msg { background:var(--cyan-t); border-radius:8px; padding:9px 12px; margin:8px 0; }
+  .msg.warn { background:var(--gold-t); color:#6B4A00; } .msg.err { background:var(--red-t); color:#9B1C1C; } .msg.good { background:var(--green-t); color:#047857; }
+  .msg ul { margin:4px 0 0; padding-left:18px; }
+  .muted { color:var(--text2); font-size:12.5px; } .hide { display:none !important; }
+  pre { background:#0F2537; color:#D7E3EC; border-radius:8px; padding:10px 12px; max-height:260px; overflow:auto; font-size:12px; margin:0; white-space:pre-wrap; }
+  details summary { cursor:pointer; font-weight:600; }
+  .tablewrap { max-height:340px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="n">IDR Cockpit</span><span class="pill">US desk co-pilot</span><span class="pill demo hide" id="demo-pill">DEMO</span>
+  <div class="seg" role="group" aria-label="Mode"><button id="m-live" class="on">Live</button><button id="m-demo">Demo</button></div>
+  <span class="who" id="who">Prep Studio: not connected</span>
+</header>
+<div class="banner hide" id="banner"></div>
+<main>
+  <section>
+    <div class="card">
+      <h2><span class="step">1</span>Connect</h2>
+      <p class="sub">Prep Studio and the portal open in the next tabs of this window.</p>
+      <div class="row">
+        <button class="b" id="connect">Connect Prep Studio</button>
+        <button class="b sec" id="portal">Open the portal</button>
+      </div>
+      <details id="settings" style="margin-top:12px"><summary>Settings</summary>
+        <label class="l" for="studio-url">Prep Studio web app URL</label>
+        <input type="text" id="studio-url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false">
+        <label class="l" for="portal-url">Portal start page</label>
+        <input type="text" id="portal-url" autocomplete="off" spellcheck="false">
+        <div class="row" style="margin-top:10px"><button class="b small" id="save-settings">Save settings</button>
+          <span class="muted">Live mode only. Demo mode uses the local copies.</span></div>
+      </details>
+    </div>
+    <div class="card">
+      <h2><span class="step">2</span>Pick the dispute</h2>
+      <p class="sub">In the portal click <b>Start a Dispute</b>, then type the reference number in the IDR Cockpit panel on the portal page, or click <b>Use</b> here.</p>
+      <div class="row" style="margin-bottom:8px"><button class="b small sec" id="refresh">Refresh the US desk queue</button>
+        <span class="muted" id="queue-count"></span></div>
+      <div class="tablewrap"><table><thead><tr><th>Reference</th><th>Payer</th><th>Lines</th><th>Initiate by</th><th>Window</th><th></th></tr></thead>
+        <tbody id="queue"><tr><td colspan="6" class="muted">Connect Prep Studio to see the queue.</td></tr></tbody></table></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2><span class="step">3</span>Co-pilot</h2>
+      <p class="sub">You click Next, Save &amp; Add Another, pop-ups and Submit. The bot fills each page you open, and never changes what you typed.</p>
+      <div class="kpis">
+        <div><div class="kv">Dispute</div><div class="big" id="k-dispute">—</div></div>
+        <div><div class="kv">Page on screen</div><div class="big" style="font-size:15px" id="k-page">—</div></div>
+        <div><div class="kv">Line item</div><div class="big" id="k-line">—</div></div>
+      </div>
+      <div class="muted" id="k-sub"></div>
+      <div class="msg hide" id="m-main"></div>
+      <div class="msg err hide" id="m-problems"></div>
+      <div class="msg warn hide" id="m-check"></div>
+      <div class="msg warn hide" id="m-time"></div>
+      <div class="row hide" id="tools" style="margin:8px 0">
+        <button class="b small sec" id="refill" title="Replaces what is on the page with Prep Studio's values">Fill this page again</button>
+        <button class="b small sec" id="prev">◀ Line</button><button class="b small sec" id="next">Line ▶</button>
+        <button class="b small sec" id="clear">Change dispute</button>
+      </div>
+      <div id="report-title" class="muted" style="margin:10px 0 6px"></div>
+      <div class="tablewrap hide" id="report-wrap"><table><thead><tr><th>Field</th><th>Prep Studio</th><th>Portal</th><th>Result</th></tr></thead><tbody id="report"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="card full">
+    <h2><span class="step">4</span>After you click Submit: mark it as filed in Prep Studio</h2>
+    <p class="sub">Same as the copy desk: the portal dispute number, the Notice PDF, and when and how the other party was sent a copy.</p>
+    <div class="grid2">
+      <div>
+        <label class="l" for="number">Portal dispute number</label>
+        <input type="text" id="number" placeholder="DISP-1234567" autocomplete="off" spellcheck="false">
+        <label class="l">Notice of IDR Initiation PDF</label>
+        <div class="row"><button class="b small sec" id="capture">Save the portal page as PDF</button>
+          <span class="muted">or</span><input type="file" id="upload" accept="application/pdf"></div>
+        <div class="muted" id="pdf-info" style="margin-top:6px"></div>
+      </div>
+      <div>
+        <label class="l" for="ndate">Copy of the notice sent to the other party on</label>
+        <input type="date" id="ndate">
+        <label class="l" for="method">Sent by</label>
+        <select id="method"><option value="">Select</option></select>
+        <div style="margin-top:14px"><button class="b ok" id="filed">Mark as filed in Prep Studio</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card full">
+    <details><summary>Activity log</summary><p class="muted">No dispute values are logged: field keys, results and counts only.</p><pre id="log">No activity yet.</pre></details>
+  </section>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var send = function (action, data) { if (window.cockpit) window.cockpit(action, data || {}); };
+  var S = null, first = true, lastConfirmation = '';
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var RESULT = { filled: 'Filled', already: 'Already right', differs: 'Differs: check', blank: 'Blank in Prep Studio', skipped: 'You answer it',
+    not_found: 'Not found: fill by hand', error: 'Error: fill by hand' };
+  var WINDOW = { early: 'Not open yet', window: 'Open', late: 'Late (extension)' };
+
+  $('m-live').onclick = function () { send('mode', { demo: false, _busy: 'Switching to Live mode…' }); };
+  $('m-demo').onclick = function () { send('mode', { demo: true, _busy: 'Switching to Demo mode…' }); };
+  $('connect').onclick = function () { send('connect', { _busy: 'Connecting to Prep Studio… sign in to Google in the Prep Studio tab if it asks.' }); };
+  $('portal').onclick = function () { send('portal', { _busy: 'Opening the portal…' }); };
+  $('save-settings').onclick = function () { send('settings', { studio_url: $('studio-url').value, portal_url: $('portal-url').value }); };
+  $('refresh').onclick = function () { send('queue', { _busy: 'Reading the US desk queue…' }); };
+  $('refill').onclick = function () { send('refill'); };
+  $('prev').onclick = function () { send('line', { step: -1 }); };
+  $('next').onclick = function () { send('line', { step: 1 }); };
+  $('clear').onclick = function () { send('clear'); };
+  $('capture').onclick = function () { send('pdf_capture', { _busy: 'Saving the portal page as PDF…' }); };
+  $('upload').onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { send('pdf_upload', { name: f.name, data: String(r.result).split(',')[1] || '' }); };
+    r.readAsDataURL(f);
+  };
+  $('filed').onclick = function () {
+    send('mark_filed', { number: $('number').value, date: $('ndate').value, method: $('method').value, _busy: 'Marking as filed in Prep Studio…' });
+  };
+  $('queue').onclick = function (e) {
+    var b = e.target.closest('button[data-use]');
+    if (b) send('use', { id: b.getAttribute('data-use'), _busy: 'Loading ' + b.getAttribute('data-use') + ' from Prep Studio…' });
+  };
+
+  function msg(el, html, show) { el.innerHTML = html || ''; el.classList.toggle('hide', !show); }
+
+  window.render = function (s) {
+    S = s;
+    var b = s.bot || {};
+    if (first) { first = false; $('studio-url').value = s.studioUrl || ''; $('portal-url').value = s.portalUrl || ''; $('ndate').value = s.today;
+      if (!s.studioUrl && !s.demo) $('settings').open = true; }
+    $('ndate').max = s.today;
+    $('m-live').classList.toggle('on', !s.demo); $('m-demo').classList.toggle('on', s.demo);
+    $('demo-pill').classList.toggle('hide', !s.demo);
+    $('who').textContent = s.connected ? 'Prep Studio: ' + s.who : 'Prep Studio: not connected';
+    var ban = $('banner');
+    if (s.busy) { ban.className = 'banner busy'; ban.textContent = s.busy; }
+    else if (s.notice) { ban.className = 'banner ' + s.notice.kind; ban.textContent = s.notice.text; }
+    else ban.className = 'banner hide';
+    ['connect', 'portal', 'refresh', 'capture', 'filed', 'refill', 'prev', 'next', 'clear'].forEach(function (id) { $(id).disabled = !!s.busy; });
+    $('refresh').disabled = !!s.busy || !s.connected;
+    $('filed').disabled = !!s.busy || !b.dispute;
+    $('capture').disabled = !!s.busy || !b.portal_open;
+
+    // queue
+    var q = s.queue || [];
+    var open = q.filter(function (r) { return r.band !== 'early'; }).length;
+    $('queue-count').textContent = s.connected ? q.length + ' ready for US desk' + (open < q.length ? ' (' + (q.length - open) + ' not open yet)' : '') : '';
+    $('queue').innerHTML = !s.connected ? '<tr><td colspan="6" class="muted">Connect Prep Studio to see the queue.</td></tr>' :
+      !q.length ? '<tr><td colspan="6" class="muted">No disputes are Ready for US desk.</td></tr>' :
+      q.map(function (r) {
+        return '<tr title="' + esc(r.kind) + '"><td class="nw"><b>' + esc(r.id) + '</b></td><td>' + esc(r.plan) + '</td><td>' + esc(r.lines) +
+          '</td><td class="nw">' + esc(r.initiateBy) + '</td><td><span class="badge b-' + esc(r.band) + '">' + esc(WINDOW[r.band] || r.band) +
+          '</span></td><td><button class="b small" data-use="' + esc(r.id) + '"' + (s.busy || r.band === 'early' ? ' disabled' : '') + '>Use</button></td></tr>';
+      }).join('');
+
+    // co-pilot
+    $('k-dispute').textContent = b.dispute || '—';
+    $('k-page').textContent = b.page_title || (b.portal_open ? 'Waiting for a form page' : 'Portal not open');
+    $('k-line').textContent = b.lines ? Math.min(b.line, b.lines) + ' of ' + b.lines : '—';
+    $('k-sub').textContent = b.dispute ? (b.provider + ' → ' + b.payer + ' · ' + b.kind + ' · ' + b.state) : (b.state || '');
+    var good = !!b.confirmation;
+    msg($('m-main'), esc(b.message), !!b.message && !(b.problems || []).length);
+    $('m-main').className = 'msg' + (good ? ' good' : '') + (b.message && !(b.problems || []).length ? '' : ' hide');
+    msg($('m-problems'), '<b>Fix in Prep Studio before filing:</b><ul>' + (b.problems || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>', (b.problems || []).length);
+    msg($('m-check'), '<b>Check these on the portal:</b><ul>' + (b.to_check || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>', (b.to_check || []).length);
+    msg($('m-time'), 'Portal session: ' + b.minutes + ' minutes used. The portal times out at 60 minutes and saves nothing.', b.minutes >= 40);
+    $('tools').classList.toggle('hide', !b.dispute);
+    var r = (b.reports || [])[(b.reports || []).length - 1];
+    $('report-wrap').classList.toggle('hide', !r);
+    $('report-title').textContent = r ? r.title + (r.line_no ? ' · line ' + r.line_no : '') + ' · ' + r.at : '';
+    $('report').innerHTML = r ? r.fields.map(function (f) {
+      return '<tr><td>' + esc(f.label.replace(/:$/, '').slice(0, 80)) + '</td><td>' + esc(f.expected.slice(0, 70)) + '</td><td>' + esc(f.actual.slice(0, 70)) +
+        '</td><td><span class="badge s-' + esc(f.status) + '">' + esc(RESULT[f.status] || f.status) + '</span></td></tr>';
+    }).join('') : '';
+
+    // mark as filed
+    if (b.confirmation && b.confirmation !== lastConfirmation) { lastConfirmation = b.confirmation; if (!$('number').value) $('number').value = b.confirmation; }
+    var methods = s.nipMethods && s.nipMethods.length ? s.nipMethods : ['Email', 'Mail', 'Fax', 'Portal'];
+    var sel = $('method'), cur = sel.value;
+    if (sel.options.length !== methods.length + 1) {
+      sel.innerHTML = '<option value="">Select</option>' + methods.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join('');
+      sel.value = cur;
+    }
+    $('pdf-info').textContent = s.pdf ? 'PDF ready: ' + s.pdf.name + ' (' + s.pdf.kb + ' KB)' : 'No PDF yet.';
+    if (!b.dispute && !s.pdf && lastConfirmation && s.notice && s.notice.kind === 'ok') { $('number').value = ''; $('upload').value = ''; lastConfirmation = ''; }
+    $('log').textContent = (s.logs || []).join('\n') || 'No activity yet.';
+  };
+})();
+</script>
+</body>
+</html>

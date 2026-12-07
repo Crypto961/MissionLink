@@ -34,19 +34,12 @@ if exist "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" set "CHROME=
 if exist "%LocalAppData%\Google\Chrome\Application\chrome.exe" set "CHROME=1"
 if not defined CHROME goto nochrome
 
-rem 4. Skip Streamlit's first-run email question
-if not exist "%USERPROFILE%\.streamlit\credentials.toml" (
-  mkdir "%USERPROFILE%\.streamlit" 2>nul
-  > "%USERPROFILE%\.streamlit\credentials.toml" echo [general]
-  >> "%USERPROFILE%\.streamlit\credentials.toml" echo email = ""
-)
-
-rem 5. Start the cockpit; it opens in your browser
+rem 4. Start the cockpit: it opens in its own Chrome window. Nothing listens on the network.
 echo.
-echo   The cockpit opens in your browser at http://localhost:8501 (this PC only)
-echo   Keep this window open while you work. Close it to stop the cockpit.
+echo   The IDR Cockpit opens in a Chrome window.
+echo   Keep this window open while you work. Closing the cockpit's Chrome window stops it.
 echo.
-"%VPY%" -m streamlit run cockpit_app.py --server.port 8501 --server.headless false
+"%VPY%" cockpit.py %*
 if errorlevel 1 goto fail
 goto end
 

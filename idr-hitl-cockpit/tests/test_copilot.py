@@ -13,7 +13,7 @@ import pytest
 
 import config
 import portal_selectors as sel
-from bot_engine import ActionLog, BotState, BotWorker, IDRBot, UnsafeClick
+from bot_engine import ActionLog, BotState, IDRBot, UnsafeClick
 from tests.conftest import OPEN_DISPUTES
 
 pytestmark = pytest.mark.browser
@@ -202,26 +202,6 @@ def test_person_submits_then_marks_filed(bot):
     assert not files_dir.exists(), "downloaded documents are deleted after filing"
     assert "IDR-DEMO-006" not in [q.id for q in bot.studio_queue()]
     assert bot.plan is None and bot.state is BotState.WAITING_FOR_REFERENCE
-
-
-def test_worker_thread(tmp_path):
-    w = BotWorker(slow_mo=0, profile_dir=tmp_path / "profile", studio_url=config.MOCK_PREP_STUDIO_URL)
-    w.start()
-    try:
-        hello = w.call("connect_studio", None, 15_000).result(timeout=60)
-        assert hello.role == "US Member"
-        assert len(w.call("studio_queue").result(timeout=30)) == 6
-        w.call("open_portal", config.MOCK_PORTAL_URL).result(timeout=30)
-        plan = w.call("load_reference", "IDR-DEMO-005").result(timeout=60)
-        assert plan.id == "IDR-DEMO-005"
-        deadline = time.monotonic() + 10
-        while w.snapshot.get("dispute") != "IDR-DEMO-005" and time.monotonic() < deadline:
-            time.sleep(0.2)
-        assert w.snapshot["dispute"] == "IDR-DEMO-005" and w.snapshot["portal_open"]
-        assert any(e["action"] == "assigned" for e in w.drain_logs())
-    finally:
-        w.shutdown()
-        w.join(timeout=30)
 
 
 def test_logs_hold_no_dispute_values(bot):

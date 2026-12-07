@@ -5,7 +5,7 @@ so does this bridge: it opens the web app in a tab, waits until the person is si
 finds the frame that has google.script.run, and calls the same server functions. Prep Studio checks
 the Users-tab role on every call, so only US Members and Admins get data.
 
-Only the functions in config.PREP_STUDIO_FUNCTIONS can be called. Runs on the BotWorker thread.
+Only the functions in config.PREP_STUDIO_FUNCTIONS can be called. Runs on the cockpit thread.
 """
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ class PrepStudio:
         self.log = log
         self.hello: Optional[Hello] = None
 
-    def connect(self, timeout_ms: int = config.LOGIN_TIMEOUT_MS) -> Hello:
+    def connect(self, timeout_ms: int = config.LOGIN_TIMEOUT_MS, on_wait: Optional[Callable[[], None]] = None) -> Hello:
         """Open the web app and wait (minutes, for Google sign-in) until its script frame is ready."""
         self.log("studio_open", self.url)
         self.page.goto(self.url, wait_until="domcontentloaded")
@@ -75,6 +75,8 @@ class PrepStudio:
         while waited <= deadline_ms:
             if self._frame() is not None:
                 break
+            if on_wait:
+                on_wait()  # lets the cockpit screen show that it is waiting for sign-in
             self.page.wait_for_timeout(step)
             waited += step
         else:

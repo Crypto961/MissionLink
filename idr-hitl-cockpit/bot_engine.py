@@ -6,14 +6,11 @@ screen. Each time a portal page appears it recognizes the page by its heading an
 empty fields from the Prep Studio fill plan. The person clicks Next, Save & Add Another, answers
 pop-ups and clicks Submit. The bot never clicks a button or a link (see _assert_safe).
 
-IDRBot is used from one thread. BotWorker is that thread for the cockpit: it owns Playwright and
-the cockpit talks to it through a command queue.
+IDRBot is used from one thread: cockpit.py runs it and the cockpit screen in one loop.
 """
 from __future__ import annotations
 
-import concurrent.futures
 import json
-import queue
 import re
 import threading
 import time
@@ -383,6 +380,8 @@ class IDRBot:
         self.log("browser_closed")
 
     # Prep Studio ------------------------------------------------------------------------------------
+    on_wait: Optional[Callable[[], None]] = None  # called while waiting for Google sign-in
+
     def connect_studio(self, url: Optional[str] = None, timeout_ms: int = config.LOGIN_TIMEOUT_MS):
         url = url or self.studio_url
         if not url:
@@ -392,7 +391,9 @@ class IDRBot:
         if self.studio_page is None or self.studio_page.is_closed():
             self.studio_page = self.context.new_page()
         self.studio = PrepStudio(self.studio_page, url, self.log)
-        hello = self.studio.connect(timeout_ms)
+        if self.studio_page is not None:
+            self.studio_page.bring_to_front()
+        hello = self.studio.connect(timeout_ms, on_wait=self.on_wait)
         self.studio_url = url
         self.state = BotState.WAITING_FOR_REFERENCE if not self.plan else BotState.WATCHING
         return hello
@@ -472,7 +473,9 @@ class IDRBot:
     # Overlay events ---------------------------------------------------------------------------------
     def _on_overlay(self, source, payload) -> None:
         # Runs inside Playwright's event dispatch: only queue, never call Playwright here.
-        if isinstance(payload, dict):
+        # Only the panel on a portal page may send events (not Prep Studio, not other sites).
+        page = source.get("page") if isinstance(source, dict) else None
+        if isinstance(payload, dict) and page is not None and is_portal_url(page.url):
             self._events.append(payload)
 
     def _handle_events(self) -> None:
@@ -1025,62 +1028,3 @@ class IDRBot:
 def config_session_minutes(bot: IDRBot) -> int:
     hello = bot.studio.hello if bot.studio else None
     return hello.session_minutes if hello else 60
-
-
-# Worker thread --------------------------------------------------------------------------------------
-class BotWorker(threading.Thread):
-    """Owns IDRBot on its own thread: runs commands from the cockpit, and between them watches the portal."""
-
-    def __init__(self, slow_mo: Optional[int] = None, headless: Optional[bool] = None, profile_dir: Optional[Path] = None,
-                 studio_url: Optional[str] = None):
-        super().__init__(name="idr-bot", daemon=True)
-        self.commands: "queue.Queue[tuple]" = queue.Queue()
-        self.logs: "queue.Queue[dict]" = queue.Queue()
-        self.kwargs = {"slow_mo": slow_mo, "headless": headless, "profile_dir": profile_dir, "studio_url": studio_url}
-        self.bot: Optional[IDRBot] = None
-        self.snapshot: dict = {"state": BotState.IDLE.value}
-        self._stop = threading.Event()
-
-    def call(self, method: str, *args: Any) -> concurrent.futures.Future:
-        """Run an IDRBot method on the bot thread. Returns a Future with its result."""
-        fut: concurrent.futures.Future = concurrent.futures.Future()
-        self.commands.put((method, args, fut))
-        return fut
-
-    def shutdown(self) -> None:
-        self._stop.set()
-        self.commands.put(("close", (), concurrent.futures.Future()))
-
-    def drain_logs(self) -> list[dict]:
-        out = []
-        while True:
-            try:
-                out.append(self.logs.get_nowait())
-            except queue.Empty:
-                return out
-
-    def run(self) -> None:
-        purge_local_files()  # documents left by a cockpit that was closed mid-dispute
-        self.bot = IDRBot(log=ActionLog(sink=self.logs.put), **self.kwargs)
-        while True:
-            try:
-                method, args, fut = self.commands.get(timeout=config.OPERATOR_POLL_MS / 1000)
-            except queue.Empty:
-                self._tick()
-                continue
-            if fut.set_running_or_notify_cancel():
-                try:
-                    fut.set_result(getattr(self.bot, method)(*args))
-                except Exception as exc:
-                    self.bot.log("command_error", f"{method}: {type(exc).__name__}", level="ERROR")
-                    fut.set_exception(exc)
-            self._tick()
-            if self._stop.is_set():
-                self.snapshot = {**self.snapshot, "state": BotState.CLOSED.value}
-                return
-
-    def _tick(self) -> None:
-        try:
-            self.snapshot = self.bot.tick()
-        except Exception as exc:
-            self.snapshot = {**self.snapshot, "error": str(exc)}
