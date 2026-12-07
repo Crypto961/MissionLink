@@ -122,22 +122,30 @@ class PageReport:
         return asdict(self)
 
 
-def check_portal_url(url: str) -> None:
-    """Only the configured portal hosts (or a local file, for the demo) may be opened."""
-    parsed = urlparse(url)
+def check_portal_url(url: str) -> str:
+    """Any https website the person enters (or the local demo form). Returns its host name.
+
+    http is refused: dispute data must only travel encrypted.
+    """
+    parsed = urlparse((url or "").strip())
     if parsed.scheme == "file":
-        return
+        if parsed.path.endswith("mock_idr_portal.html"):
+            return "demo"
+        raise PortalNotAllowed("Only the demo form can be opened from this computer.")
     host = (parsed.hostname or "").lower()
-    if parsed.scheme != "https" or not any(host == h or host.endswith("." + h) for h in config.ALLOWED_PORTAL_HOSTS):
-        raise PortalNotAllowed(f"{url} is not an allowed portal (allowed: {', '.join(config.ALLOWED_PORTAL_HOSTS)})")
+    if parsed.scheme != "https" or not host or "." not in host:
+        raise PortalNotAllowed(f"Enter the full https:// address of the portal (got {url!r}). "
+                               "http:// is not allowed: dispute data must travel encrypted.")
+    return host
 
 
-def is_portal_url(url: str) -> bool:
+def is_portal_url(url: str, portal_host: Optional[str]) -> bool:
+    """True for pages of the site the person entered this session (and the demo form)."""
     parsed = urlparse(url or "")
     if parsed.scheme == "file":
         return parsed.path.endswith("mock_idr_portal.html")
     host = (parsed.hostname or "").lower()
-    return parsed.scheme == "https" and any(host == h or host.endswith("." + h) for h in config.ALLOWED_PORTAL_HOSTS)
+    return bool(portal_host) and parsed.scheme == "https" and (host == portal_host or host.endswith("." + portal_host))
 
 
 def _norm(v: Any) -> str:
@@ -161,11 +169,8 @@ def _label_rx(text: str, prefix: bool = False) -> re.Pattern:
 # Overlay: the cockpit panel shown on the portal page ------------------------------------------------
 _OVERLAY_JS = r"""
 (() => {
-  if (window.top !== window) return;
-  const hosts = %HOSTS%;
-  const ok = location.protocol === 'file:' ? /mock_idr_portal\.html$/.test(location.pathname)
-    : location.protocol === 'https:' && hosts.some(h => location.hostname === h || location.hostname.endsWith('.' + h));
-  if (!ok) return;
+  // Added by the bot only to pages of the portal the person entered (see IDRBot._update_overlay).
+  if (window.top !== window || window.__idrCockpitUpdate) return;
   let root, ui = {}, last = '';
   function send(action, value) { if (window.idrCockpit) window.idrCockpit({ action, value: value || '' }); }
   function build() {
@@ -354,7 +359,6 @@ class IDRBot:
         self.log("browser_started", f"{channel}, cockpit profile, slow_mo={self.slow_mo}ms")
         self.context.set_default_timeout(config.ACTION_TIMEOUT_MS)
         self.context.set_default_navigation_timeout(config.NAVIGATION_TIMEOUT_MS)
-        self.context.add_init_script(_OVERLAY_JS.replace("%HOSTS%", json.dumps(list(config.ALLOWED_PORTAL_HOSTS))))
         self.context.expose_binding("idrCockpit", self._on_overlay)
         self.state = BotState.WAITING_FOR_REFERENCE
 
@@ -406,9 +410,17 @@ class IDRBot:
     def studio_hello(self):
         return self.studio.hello if self.studio else None
 
-    def open_portal(self, url: str = config.PORTAL_URL):
-        """Opens (or re-uses) the portal tab. The person then signs in and clicks Start a Dispute."""
-        check_portal_url(url)
+    portal_host: Optional[str] = None  # the site the person entered this session; the bot fills only there
+
+    def is_portal(self, url: str) -> bool:
+        return is_portal_url(url, self.portal_host)
+
+    def open_portal(self, url: str):
+        """Opens (or re-uses) the portal tab on the site the person entered. They sign in and click Start a Dispute."""
+        host = check_portal_url(url)
+        if host != self.portal_host:
+            self.log("portal_site", host)
+        self.portal_host = host
         self.start()
         page = self.portal_page() or self._blank_page()
         page.bring_to_front()
@@ -426,7 +438,7 @@ class IDRBot:
         """The portal tab: the most recently opened tab that shows an allowed portal page."""
         if self.context is None:
             return None
-        pages = [p for p in self.context.pages if not p.is_closed() and p is not self.studio_page and is_portal_url(p.url)]
+        pages = [p for p in self.context.pages if not p.is_closed() and p is not self.studio_page and self.is_portal(p.url)]
         return pages[-1] if pages else None
 
     # Assigning a dispute ----------------------------------------------------------------------------
@@ -475,7 +487,7 @@ class IDRBot:
         # Runs inside Playwright's event dispatch: only queue, never call Playwright here.
         # Only the panel on a portal page may send events (not Prep Studio, not other sites).
         page = source.get("page") if isinstance(source, dict) else None
-        if isinstance(payload, dict) and page is not None and is_portal_url(page.url):
+        if isinstance(payload, dict) and page is not None and self.is_portal(page.url):
             self._events.append(payload)
 
     def _handle_events(self) -> None:
@@ -997,6 +1009,8 @@ class IDRBot:
             panel = {"message": self.message or "Click Start a Dispute, then enter the Prep Studio reference number here.",
                      "tone": "", "problems": []}
         try:
+            if not page.evaluate("() => !!window.__idrCockpitUpdate"):
+                page.evaluate(_OVERLAY_JS)  # a new page of the portal: add the panel
             page.evaluate("s => window.__idrCockpitUpdate && window.__idrCockpitUpdate(s)", panel)
         except Exception:
             pass

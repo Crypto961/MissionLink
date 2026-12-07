@@ -19,7 +19,7 @@ through **this PC**, using your installed **Google Chrome**. Everything else run
 | Step | From → to | What | How |
 | --- | --- | --- | --- |
 | Read a dispute | Prep Studio (Google Workspace) → this PC | Field values and the dispute's portal documents | Chrome, signed in with your Workspace account; Prep Studio checks your US Member / Admin role on every call |
-| Fill the form | this PC → CMS portal | The same values and documents the US desk types and uploads today | Chrome, on the portal page you opened |
+| Fill the form | this PC → the portal website you enter at start | The same values and documents the US desk types and uploads today | Chrome, only on pages of that website, only over https |
 | Mark as filed | this PC → Prep Studio | DISP number, the Notice PDF, notice date and method | Same function as the copy desk's Mark as filed |
 
 Nothing else receives dispute data. The cockpit has no database and no API keys, and it does not
@@ -34,6 +34,13 @@ call any other website.
 | Activity log | `logs/bot-YYYYMMDD.jsonl` | No PHI: field keys, statuses, counts, dispute reference and DISP number only (a test enforces it). Deleted after 90 days (`IDR_LOG_RETENTION_DAYS`) |
 | Sign-in cookies | `browser_profile/` (the cockpit's own Chrome profile) | Until you delete the folder; keeps Google and portal sign-in |
 | Settings | `cockpit_settings.json` | Prep Studio URL and similar; no PHI |
+
+## Which website gets the data
+
+At every start the cockpit asks for the portal's address. Any https website is accepted (http is
+refused). For that session the bot fills fields, shows its panel and accepts panel commands **only on
+pages of the website entered**: not on other tabs, other sites, or sites a page links to. Check the
+address before you click Open the portal; the cockpit shows the site name in its header.
 
 ## Local only
 

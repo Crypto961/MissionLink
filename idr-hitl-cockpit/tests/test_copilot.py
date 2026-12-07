@@ -236,3 +236,32 @@ def test_cockpit_profile_privacy_settings(bot):
     assert prefs["spellcheck"]["use_spelling_service"] is False
     assert prefs["autofill"]["profile_enabled"] is False and prefs["credentials_enable_service"] is False
     assert prefs["translate"]["enabled"] is False and prefs["search"]["suggest_enabled"] is False
+
+
+def serve_mock_portal_at(context, *hosts):
+    """Serve the demo form at fake https sites (no network), to test which sites the bot fills."""
+    html = config.MOCK_PORTAL_URL and (config.DEMO_DIR / "mock_idr_portal.html").read_text(encoding="utf-8")
+    for host in hosts:
+        context.route(f"https://{host}/**", lambda route: route.fulfill(status=200, content_type="text/html", body=html))
+
+
+def test_fills_only_on_the_site_entered(bot):
+    serve_mock_portal_at(bot.context, "portal.example", "other.example")
+    portal = bot.open_portal("https://portal.example/disputes")
+    assert bot.portal_host == "portal.example"
+    other = bot.context.new_page()
+    other.goto("https://other.example/disputes")  # a second site with the same form
+    other.click("#start-dispute")
+    other.evaluate("() => window.idrCockpit({action: 'reference', value: 'IDR-DEMO-005'})")  # refused: not the portal
+    bot.tick()
+    assert bot.plan is None
+    assert bot.portal_page() is portal
+    assert other.evaluate("() => !!window.__idrCockpitUpdate") is False  # no panel on other sites
+    assert other.get_by_label("Tax ID:").input_value() == ""
+    portal.click("#start-dispute")
+    bot.tick()
+    assert portal.evaluate("() => !!window.__idrCockpitUpdate") is True
+    portal.evaluate("() => window.idrCockpit({action: 'reference', value: 'IDR-DEMO-005'})")
+    bot.tick()
+    assert portal.get_by_label("Tax ID:").input_value() != ""
+    assert other.get_by_label("Tax ID:").input_value() == ""

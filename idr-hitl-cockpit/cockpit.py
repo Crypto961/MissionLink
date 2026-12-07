@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 import config
-from bot_engine import ActionLog, IDRBot, purge_local_files
+from bot_engine import ActionLog, IDRBot, check_portal_url, purge_local_files
 from models import CONFIRMATION_PATTERN
 
 UI_FILE = config.BASE_DIR / "ui" / "cockpit.html"
@@ -45,6 +45,7 @@ class CockpitApp:
         self.pdf: Optional[tuple[str, bytes]] = None
         self.notice: Optional[dict] = None
         self.busy = ""
+        self.portal_confirmed = False  # asked at every start (Live mode)
         self.done = False
         self._last = ""
 
@@ -126,21 +127,34 @@ class CockpitApp:
         self.queue, self.pdf = [], None
         self.demo = demo
         self.bot.studio_url = self.studio_url
+        self.bot.portal_host = None
+        self.portal_confirmed = False  # Live mode asks for the portal again
         self.ok("Demo mode: a local Prep Studio and a local copy of the form, synthetic data only." if demo
                 else "Live mode: your Prep Studio and the CMS portal.")
 
+    def do_set_portal(self, data: dict) -> None:
+        """The launch question: which website the person files on. Any https site; the bot fills only there."""
+        url = str(data.get("url", "")).strip()
+        if url and "://" not in url:
+            url = "https://" + url
+        host = check_portal_url(url)
+        self.portal_url_live = url
+        self.portal_confirmed = True
+        config.save_settings({"IDR_PORTAL_URL": url})  # offered next time
+        self.bot.open_portal(url)
+        self.ok(f"Portal: {host}. The bot fills dispute data only on pages of {host}. "
+                "Sign in there, click Start a Dispute, then enter the reference number in the panel.")
+
+    def do_change_portal(self, data: dict) -> None:
+        self.portal_confirmed = False
+
     def do_settings(self, data: dict) -> None:
         studio = str(data.get("studio_url", "")).strip()
-        portal = str(data.get("portal_url", "")).strip()
         if studio:
             from prep_studio import check_studio_url
             check_studio_url(studio)
-        if portal:
-            from bot_engine import check_portal_url
-            check_portal_url(portal)
-        config.save_settings({"IDR_PREP_STUDIO_URL": studio, "IDR_PORTAL_URL": portal})
+        config.save_settings({"IDR_PREP_STUDIO_URL": studio})
         self.studio_url_live = studio or self.studio_url_live
-        self.portal_url_live = portal or self.portal_url_live
         if not self.demo:
             self.bot.studio = None
             self.bot.studio_url = self.studio_url
@@ -155,6 +169,9 @@ class CockpitApp:
         self.ok(f"Prep Studio connected: {hello.email} ({hello.role}).")
 
     def do_portal(self, data: dict) -> None:
+        if not self.demo and not self.portal_confirmed:
+            self.portal_confirmed = False
+            raise ValueError("Enter the portal's web address first.")
         self.bot.open_portal(self.portal_url)
         self.ok("Portal opened in the next tab. Sign in, click Start a Dispute, then enter the reference number in the panel.")
 
@@ -221,6 +238,7 @@ class CockpitApp:
         hello = self.bot.studio.hello if self.bot.studio and self.bot.studio.hello else None
         return {
             "demo": self.demo, "studioUrl": self.studio_url_live, "portalUrl": self.portal_url_live,
+            "askPortal": not self.demo and not self.portal_confirmed, "portalHost": self.bot.portal_host or "",
             "connected": bool(hello), "who": f"{hello.email} ({hello.role})" if hello else "",
             "nipMethods": hello.nip_methods if hello else [], "queue": self.queue,
             "bot": self.bot.status(), "pdf": {"name": self.pdf[0], "kb": len(self.pdf[1]) // 1024} if self.pdf else None,

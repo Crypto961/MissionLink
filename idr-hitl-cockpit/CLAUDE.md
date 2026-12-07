@@ -50,7 +50,9 @@ fills its empty fields from IDR Prep Studio. It never clicks a button or a link.
 4. A plan with problems (`plan_problems`), or a dispute not Ready / not open yet, fills nothing.
 5. Production runs headed with `launch_persistent_context` on `./browser_profile` (Google and portal
    sign-in persist). `IDR_HEADLESS=1` is for tests only.
-6. Only `config.ALLOWED_PORTAL_HOSTS` and `script.google.com` (plus `file://` demo pages) are opened.
+6. The portal is asked at every start (any https site, `check_portal_url`; http refused). The bot fills,
+   shows its panel and accepts panel events only on that session's site (`IDRBot.portal_host`,
+   `is_portal_url`), never other tabs. Prep Studio only on `script.google.com`; `file://` only for demo pages.
 7. PHI stays local or goes only to Prep Studio and the CMS portal (see `PRIVACY.md`). Every bot action
    is logged (UI + `logs/` JSON lines) with field keys, statuses and counts only: never field values,
    file names or document contents (`test_logs_hold_no_dispute_values`). No external assets, no new

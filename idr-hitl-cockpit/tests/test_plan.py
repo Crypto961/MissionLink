@@ -67,11 +67,20 @@ def test_urls():
     for bad in ("https://evil.example/macros/s/x/exec", "http://script.google.com/macros/s/x/exec", "https://script.google.com/home"):
         with pytest.raises(StudioNotAllowed):
             check_studio_url(bad)
-    check_portal_url("https://nsa-idr.cms.gov/paymentdisputes/s/")
-    for bad in ("http://nsa-idr.cms.gov/", "https://nsa-idr.cms.gov.evil.example/", "https://example.com/"):
+    # Any https website is accepted; the bot fills only on the one entered for the session.
+    assert check_portal_url("https://nsa-idr.cms.gov/paymentdisputes/s/") == "nsa-idr.cms.gov"
+    assert check_portal_url("https://idr-gateway.example.org/start") == "idr-gateway.example.org"
+    for bad in ("http://nsa-idr.cms.gov/", "javascript:alert(1)", "ftp://x.example/", "https://localhost/", "nsa-idr.cms.gov",
+                "file:///C:/Users/me/secret.html"):
         with pytest.raises(PortalNotAllowed):
             check_portal_url(bad)
-    assert is_portal_url(config.MOCK_PORTAL_URL) and not is_portal_url(config.MOCK_PREP_STUDIO_URL)
+    assert is_portal_url("https://nsa-idr.cms.gov/a", "nsa-idr.cms.gov")
+    assert is_portal_url("https://login.nsa-idr.cms.gov/a", "nsa-idr.cms.gov")
+    assert not is_portal_url("https://nsa-idr.cms.gov.evil.example/", "nsa-idr.cms.gov")
+    assert not is_portal_url("http://nsa-idr.cms.gov/a", "nsa-idr.cms.gov")
+    assert not is_portal_url("https://other.example/", "nsa-idr.cms.gov")
+    assert not is_portal_url("https://nsa-idr.cms.gov/a", None)
+    assert is_portal_url(config.MOCK_PORTAL_URL, None) and not is_portal_url(config.MOCK_PREP_STUDIO_URL, None)
 
 
 def test_safe_name():

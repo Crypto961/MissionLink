@@ -54,10 +54,9 @@ PREP_STUDIO_FUNCTIONS = ("botHello", "botQueue", "botFillPlan", "botFileChunk", 
 PREP_STUDIO_API = 1
 
 # Portal ------------------------------------------------------------------------------------------
-# Notice of IDR Initiation start page. Set IDR_PORTAL_URL to the exact page you record with codegen.
-PORTAL_URL = _env("IDR_PORTAL_URL", "https://nsa-idr.cms.gov/")
-# Hosts the bot may open. file:// (the local demo pages) is always allowed.
-ALLOWED_PORTAL_HOSTS = tuple(h.strip().lower() for h in _env("IDR_ALLOWED_HOSTS", "nsa-idr.cms.gov").split(",") if h.strip())
+# The portal is asked for at every start (any https website). This is only the last address used,
+# offered as the suggestion. The bot fills only on the site entered for the session.
+PORTAL_URL = _env("IDR_PORTAL_URL", "")
 
 # Demo pages (no Google account, no portal): the same bot and bridge code runs against them.
 DEMO_DIR = BASE_DIR / "demo"

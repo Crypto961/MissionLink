@@ -25,3 +25,9 @@ def demo() -> dict:
 @pytest.fixture
 def plan_of():
     return lambda dispute_id: FillPlan.model_validate(DEMO["plans"][dispute_id])
+
+
+@pytest.fixture(autouse=True)
+def private_settings(tmp_path, monkeypatch):
+    """Tests never write cockpit_settings.json in the project folder."""
+    monkeypatch.setattr(config, "SETTINGS_FILE", tmp_path / "cockpit_settings.json")

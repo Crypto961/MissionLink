@@ -47,6 +47,10 @@
   details summary { cursor:pointer; font-weight:600; }
   .tablewrap { max-height:340px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
   .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  .ask { position:fixed; inset:0; background:rgba(0,59,92,.45); display:flex; align-items:center; justify-content:center; z-index:20; }
+  .ask-box { background:#fff; border-radius:14px; padding:22px 24px; width:min(560px, calc(100% - 32px)); box-shadow:0 20px 50px rgba(0,0,0,.25); }
+  .ask-box h2 { font-size:18px; margin-bottom:6px; }
+  button.link { background:none; border:0; color:#7FD3F2; font:inherit; font-size:12px; text-decoration:underline; cursor:pointer; padding:0; }
   @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -54,8 +58,17 @@
 <header>
   <span class="n">IDR Cockpit</span><span class="pill">US desk co-pilot</span><span class="pill demo hide" id="demo-pill">DEMO</span>
   <div class="seg" role="group" aria-label="Mode"><button id="m-live" class="on">Live</button><button id="m-demo">Demo</button></div>
-  <span class="who" id="who">Prep Studio: not connected</span>
+  <span class="who"><span id="portal-site">Portal: not set</span> <button class="link" id="change-portal">Change</button> · <span id="who">Prep Studio: not connected</span></span>
 </header>
+<div class="ask hide" id="ask"><div class="ask-box" role="dialog" aria-labelledby="ask-title">
+  <h2 id="ask-title">Which website do you file on?</h2>
+  <p class="sub">Paste the address of the portal page where you start the Notice of IDR Initiation (for example the IDR portal's Disputes page).
+    The bot fills dispute data <b>only on pages of this website</b>, never on other sites or tabs.</p>
+  <input type="text" id="ask-url" placeholder="https://..." autocomplete="off" spellcheck="false">
+  <div class="row" style="margin-top:12px"><button class="b" id="ask-go">Open the portal</button>
+    <button class="b sec" id="ask-demo">Try the demo instead</button></div>
+  <p class="muted" style="margin:10px 0 0">Only https:// addresses: dispute data must travel encrypted.</p>
+</div></div>
 <div class="banner hide" id="banner"></div>
 <main>
   <section>
@@ -69,10 +82,8 @@
       <details id="settings" style="margin-top:12px"><summary>Settings</summary>
         <label class="l" for="studio-url">Prep Studio web app URL</label>
         <input type="text" id="studio-url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false">
-        <label class="l" for="portal-url">Portal start page</label>
-        <input type="text" id="portal-url" autocomplete="off" spellcheck="false">
         <div class="row" style="margin-top:10px"><button class="b small" id="save-settings">Save settings</button>
-          <span class="muted">Live mode only. Demo mode uses the local copies.</span></div>
+          <span class="muted">Live mode only. The portal address is asked at every start.</span></div>
       </details>
     </div>
     <div class="card">
@@ -149,7 +160,11 @@
   $('m-demo').onclick = function () { send('mode', { demo: true, _busy: 'Switching to Demo mode…' }); };
   $('connect').onclick = function () { send('connect', { _busy: 'Connecting to Prep Studio… sign in to Google in the Prep Studio tab if it asks.' }); };
   $('portal').onclick = function () { send('portal', { _busy: 'Opening the portal…' }); };
-  $('save-settings').onclick = function () { send('settings', { studio_url: $('studio-url').value, portal_url: $('portal-url').value }); };
+  $('save-settings').onclick = function () { send('settings', { studio_url: $('studio-url').value }); };
+  $('ask-go').onclick = function () { send('set_portal', { url: $('ask-url').value, _busy: 'Opening the portal…' }); };
+  $('ask-url').onkeydown = function (e) { if (e.key === 'Enter') $('ask-go').click(); };
+  $('ask-demo').onclick = function () { send('mode', { demo: true }); };
+  $('change-portal').onclick = function () { send('change_portal'); };
   $('refresh').onclick = function () { send('queue', { _busy: 'Reading the US desk queue…' }); };
   $('refill').onclick = function () { send('refill'); };
   $('prev').onclick = function () { send('line', { step: -1 }); };
@@ -175,11 +190,16 @@
   window.render = function (s) {
     S = s;
     var b = s.bot || {};
-    if (first) { first = false; $('studio-url').value = s.studioUrl || ''; $('portal-url').value = s.portalUrl || ''; $('ndate').value = s.today;
+    if (first) { first = false; $('studio-url').value = s.studioUrl || ''; $('ndate').value = s.today;
       if (!s.studioUrl && !s.demo) $('settings').open = true; }
     $('ndate').max = s.today;
     $('m-live').classList.toggle('on', !s.demo); $('m-demo').classList.toggle('on', s.demo);
     $('demo-pill').classList.toggle('hide', !s.demo);
+    var asking = !!s.askPortal;
+    if (asking && $('ask').classList.contains('hide')) { $('ask-url').value = s.portalUrl || ''; setTimeout(function () { $('ask-url').focus(); }, 0); }
+    $('ask').classList.toggle('hide', !asking);
+    $('portal-site').textContent = s.demo ? 'Portal: local demo form' : (s.portalHost ? 'Portal: ' + s.portalHost : 'Portal: not set');
+    $('change-portal').classList.toggle('hide', s.demo);
     $('who').textContent = s.connected ? 'Prep Studio: ' + s.who : 'Prep Studio: not connected';
     var ban = $('banner');
     if (s.busy) { ban.className = 'banner busy'; ban.textContent = s.busy; }

@@ -27,7 +27,8 @@ First time only: open **Settings** (step 1 on the cockpit page), paste the **Pre
 
 1. In the cockpit, click **Connect Prep Studio**. Prep Studio opens in the next tab.
    Sign in with your work Google account the first time. You must be a **US Member** or **Admin** in Prep Studio.
-2. Click **Open the portal** (another tab in the same window). Sign in to the IDR portal, then click **Start a Dispute**.
+2. At start the cockpit asks **Which website do you file on?** Paste the portal address (it remembers the last one)
+   and click **Open the portal**. It opens in another tab of the same window. Sign in to the IDR portal, then click **Start a Dispute**.
 3. A small **IDR Cockpit** panel sits at the bottom right of the portal page. Type the Prep Studio
    reference number (for example `IDR-261207-AB12`) and click **Start**. You can also pick it from the
    US desk queue in the cockpit and click **Use this dispute**.
@@ -82,5 +83,5 @@ node tools/prep_studio_sim.js   # regenerate demo data by running Prep Studio's 
 ```
 
 Settings (environment variable or `cockpit_settings.json`): `IDR_PREP_STUDIO_URL`, `IDR_PORTAL_URL`,
-`IDR_ALLOWED_HOSTS`, `IDR_SLOW_MO_MS`, `IDR_LOGIN_TIMEOUT_MS`, `IDR_BROWSER_CHANNEL` (auto, chrome,
+`IDR_SLOW_MO_MS`, `IDR_LOGIN_TIMEOUT_MS`, `IDR_BROWSER_CHANNEL` (auto, chrome,
 msedge, chromium), `IDR_BROWSER_PROFILE`, `IDR_CHROMIUM_EXECUTABLE`, `IDR_HEADLESS` (tests only).

@@ -28,7 +28,7 @@ def step(app, n: int = 1) -> None:
 
 def test_full_dispute_through_the_cockpit_screen(app):
     ui = app.page
-    ui.click("#m-demo")
+    ui.click("#ask-demo")
     step(app)
     assert ui.locator("#demo-pill").is_visible()
     ui.click("#connect")
@@ -74,7 +74,8 @@ def test_full_dispute_through_the_cockpit_screen(app):
 
 def test_screen_binding_is_only_on_the_cockpit_tab(app):
     ui = app.page
-    ui.click("#m-demo")
+    ui.click("#ask-demo")
+    step(app)
     ui.click("#portal")
     step(app, 2)
     portal = app.bot.portal_page()
@@ -84,6 +85,8 @@ def test_screen_binding_is_only_on_the_cockpit_tab(app):
 
 def test_settings_refuse_other_sites(app):
     ui = app.page
+    ui.click("#ask-demo")
+    step(app)
     ui.evaluate("document.getElementById('settings').open = true")
     ui.fill("#studio-url", "https://evil.example/macros/s/x/exec")
     ui.click("#save-settings")
@@ -98,3 +101,31 @@ def test_uploaded_file_must_be_a_pdf(app, tmp_path):
     step(app, 2)
     assert "not a PDF" in app.page.inner_text("#banner")
     assert app.pdf is None
+
+
+def test_asks_for_the_portal_at_launch(app):
+    from tests.test_copilot import serve_mock_portal_at
+    ui = app.page
+    assert ui.locator("#ask").is_visible()  # Live mode: the first question
+    ui.fill("#ask-url", "http://portal.example/disputes")
+    ui.click("#ask-go")
+    step(app)
+    assert "https" in ui.inner_text("#banner") and ui.locator("#ask").is_visible()
+    serve_mock_portal_at(app.bot.context, "portal.example")
+    ui.fill("#ask-url", "portal.example/disputes")  # https:// is added
+    ui.click("#ask-go")
+    step(app, 2)
+    assert ui.locator("#ask").is_hidden()
+    assert "portal.example" in ui.inner_text("#portal-site")
+    assert app.bot.portal_page() is not None
+    import config
+    assert config._saved().get("IDR_PORTAL_URL") == "https://portal.example/disputes"  # offered next time
+    ui.click("#change-portal")
+    step(app)
+    assert ui.locator("#ask").is_visible() and ui.input_value("#ask-url") == "https://portal.example/disputes"
+
+
+def test_demo_button_skips_the_question(app):
+    app.page.click("#ask-demo")
+    step(app)
+    assert app.page.locator("#ask").is_hidden() and app.page.locator("#demo-pill").is_visible()
