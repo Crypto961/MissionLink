@@ -1,8 +1,10 @@
-browser_profile/
+browser_profile*/
+cockpit_settings.json
 data/*
 !data/.gitkeep
 logs/*
 !logs/.gitkeep
+.venv/
 __pycache__/
 .pytest_cache/
 *.pyc

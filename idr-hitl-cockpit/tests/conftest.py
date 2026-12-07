@@ -1,7 +1,7 @@
-"""Shared fixtures. Tests run against the local mock form only, with a temp browser profile."""
+"""Shared fixtures. Tests use the local demo Prep Studio and demo portal only, with temp browser profiles."""
 from __future__ import annotations
 
-import shutil
+import json
 import sys
 from pathlib import Path
 
@@ -11,22 +11,17 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import config  # noqa: E402
-from scripts import make_sample_cases  # noqa: E402
+from models import FillPlan  # noqa: E402
+
+DEMO = json.loads((config.DEMO_DIR / "prep_studio_demo.json").read_text(encoding="utf-8"))
+OPEN_DISPUTES = [d for d, p in DEMO["plans"].items() if not p["notOpen"]]
 
 
 @pytest.fixture(scope="session")
-def sample_xlsx(tmp_path_factory) -> Path:
-    """sample_cases.xlsx copied (with its docs) into a temp folder, so tests never change the real one."""
-    if not config.SAMPLE_CASES_PATH.exists():
-        make_sample_cases.main()
-    folder = tmp_path_factory.mktemp("queue")
-    shutil.copy(config.SAMPLE_CASES_PATH, folder / "sample_cases.xlsx")
-    shutil.copytree(config.SAMPLE_DOCS_DIR, folder / "sample_docs")
-    return folder / "sample_cases.xlsx"
+def demo() -> dict:
+    return DEMO
 
 
 @pytest.fixture
-def mock_url():
-    def build(login_delay_ms: int = 300) -> str:
-        return f"{config.MOCK_PORTAL_URL}?loginDelay={login_delay_ms}"
-    return build
+def plan_of():
+    return lambda dispute_id: FillPlan.model_validate(DEMO["plans"][dispute_id])

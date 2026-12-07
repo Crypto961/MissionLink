@@ -1,89 +1,59 @@
-"""Every portal DOM selector, in one place.
+"""How the bot recognizes portal pages, sections and fields. Every portal DOM assumption lives here.
 
-Each entry is an ordered list: the first selector that matches wins, the rest are fallbacks.
-To remap the real portal, run `playwright codegen` (see README), put the recorded selector first
-and keep the older ones below it. Field keys must match IDRCase.portal_values().
+The bot finds fields the way a person does: the page by its heading, the section by its title, the
+field by its label. Labels and titles come from Prep Studio's schema, which follows the portal's
+wording (IDR Gateway user guide v15.0). When the real portal differs, record it with
+`playwright codegen` and put the recorded selector in FIELD_OVERRIDES (it wins over the label).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-
-
-@dataclass(frozen=True)
-class FieldSpec:
-    section: str
-    kind: str  # "text" | "select" | "file"
-    selectors: tuple[str, ...]
-    label: str
-
-
-# Shown once the operator is signed in (after login and MFA) and the form is on screen.
-FORM_READY = (
-    "#idr-initiation-form",
-    "form[name='noticeOfInitiation']",
-    "h1:has-text('Notice of IDR Initiation')",
-)
-
-# Sections in portal order. The bot fills a section, then clicks Continue to reach the next.
-SECTION_ORDER = ("qualification", "initiating_party", "line_items", "documents", "review")
-
-SECTION_READY = {
-    "qualification": ("section#qualification:visible", "[data-section='qualification']:visible"),
-    "initiating_party": ("section#initiating-party:visible", "[data-section='initiating_party']:visible"),
-    "line_items": ("section#line-items:visible", "[data-section='line_items']:visible"),
-    "documents": ("section#documents:visible", "[data-section='documents']:visible"),
-    "review": ("section#review:visible", "[data-section='review']:visible"),
+# Pages ------------------------------------------------------------------------------------------
+# A page is recognized by a visible heading with the page title (case and spacing ignored).
+PAGE_HEADING = "h1, h2, h3, [role='heading']"
+# The container of a page: the nearest ancestor of its heading that is one of these.
+PAGE_CONTAINER_XPATH = "xpath=ancestor::*[self::section or self::form or self::main or @role='main' or @role='region'][1]"
+# Extra heading texts per page id, when the portal words a title differently from Prep Studio.
+PAGE_TITLE_ALIASES: dict[str, tuple[str, ...]] = {
+    "review": ("Review and Submit",),
 }
+# Shown after the person submits; the bot reads the dispute number from it (DISP-...).
+CONFIRMATION_HEADING = ("Dispute submitted", "Confirmation", "Thank you")
+CONFIRMATION_NUMBER = ("[data-testid='dispute-number']", "text=/DISP-\\d+/")
 
-# "Continue" inside the visible section. Clicking it is allowed: it only moves between pages.
-CONTINUE_BUTTON = (
-    "section:visible button[data-action='continue']",
-    "section:visible button:has-text('Continue')",
-)
+# Sections ---------------------------------------------------------------------------------------
+# A section is the nearest container of a title element whose text is the section title.
+SECTION_TITLE = "legend, h3, h4, h5, [role='heading']"
+SECTION_CONTAINER_XPATH = "xpath=ancestor::*[self::fieldset or self::section or @role='group' or @role='region' or contains(@class, 'section')][1]"
 
-FIELDS: dict[str, FieldSpec] = {
-    "plan_type": FieldSpec(
-        "qualification", "select",
-        ("#healthPlanType", "select[name='healthPlanType']", "select[aria-label='Health Plan Type']"),
-        "Health Plan Type",
-    ),
-    "provider_npi": FieldSpec(
-        "initiating_party", "text",
-        ("#providerNpi", "input[name='providerNpi']", "input[aria-label='National Provider Identifier (NPI)']"),
-        "National Provider Identifier (NPI)",
-    ),
-    "claim_number": FieldSpec(
-        "line_items", "text",
-        ("#claimNumber", "input[name='claimNumber']", "input[aria-label='Claim Number']"),
-        "Claim Number",
-    ),
-    "service_code": FieldSpec(
-        "line_items", "text",
-        ("#serviceCode", "input[name='serviceCode']", "input[aria-label='Service Code']"),
-        "Service Code",
-    ),
-    "dispute_amount": FieldSpec(
-        "line_items", "text",
-        ("#qpaAmount", "input[name='qpaAmount']", "input[aria-label='Qualifying Payment Amount (QPA)']"),
-        "Qualifying Payment Amount (QPA)",
-    ),
-    "supporting_doc": FieldSpec(
-        "documents", "file",
-        ("#supportingDocs", "input[type='file'][name='supportingDocs']", "section:visible input[type='file']"),
-        "Supporting documentation",
-    ),
+# Fields -----------------------------------------------------------------------------------------
+# Recorded selectors that replace the label lookup for one field key (the key in Prep Studio's
+# schema, e.g. "claim_number", "prov_email"). Each value is an ordered list; the first visible one wins.
+# Line item fields use the same keys. Example after codegen:
+#   "claim_number": ("input[name='claimNumber']", "internal:label=\"Claim Number\""),
+FIELD_OVERRIDES: dict[str, tuple[str, ...]] = {}
+# Alternative label texts, when the portal words a label differently from Prep Studio.
+LABEL_ALIASES: dict[str, tuple[str, ...]] = {
+    "on_start_date": ("Open negotiation period start date",),
 }
+# Prep Studio fields that are not portal fields. batch_qualifies is the batching pop-up the person
+# answers; line_type is set by the portal for bundled disputes.
+NOT_ON_PORTAL = ("batch_qualifies", "line_type")
 
-# The final Submit. The bot must NEVER click it; IDRBot._click refuses any match.
-SUBMIT_BUTTON = (
-    "#submit-dispute",
-    "button[type='submit']",
-    "input[type='submit']",
-    "button:has-text('Submit')",
-)
+# Line items -------------------------------------------------------------------------------------
+# The line page shows one line form at a time. After the person clicks "Save & Add Another" the form
+# is empty again and the bot fills the next line. These fields tell whether the form holds a line.
+LINE_FORM_MARKERS = ("claim_number", "description")
+# The "line items added" table, when the portal shows one: (table, its rows). Counts saved lines.
+LINE_SAVED_ROWS = (("#line-table", "#line-table tbody tr"), ("table[aria-label*='line item' i]", "table[aria-label*='line item' i] tbody tr"))
 
-# Shown by the portal after a person submits; the bot only reads it to suggest the number.
-CONFIRMATION_NUMBER = (
-    "[data-testid='dispute-number']",
-    "#confirmation .dispute-number",
+# Things the bot must never click ----------------------------------------------------------------
+# The bot only types, picks options, ticks boxes and attaches files. It refuses to click buttons and
+# links of any kind, and anything matching these, even if a selector above points at it.
+NEVER_CLICK = (
+    "button", "a[href]", "input[type='submit']", "input[type='button']", "input[type='reset']", "input[type='image']",
+    "[role='button']", "[role='link']", "[role='tab']", "[role='menuitem']",
 )
+# Words that mark navigation or submission controls, matched against an element's accessible text.
+NAV_WORDS = r"\b(submit|next|continue|save|back|previous|cancel|add another|start|sign|log ?(in|out)|delete|remove)\b"
+# The portal's final Submit, highlighted for the person on the review page.
+SUBMIT_BUTTON = ("#submit-dispute", "button[type='submit']", "button:has-text('Submit')")

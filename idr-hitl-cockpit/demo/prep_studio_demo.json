@@ -1,0 +1,5131 @@
+{
+ "generatedBy": "tools/prep_studio_sim.js",
+ "generatedOn": "2026-12-07",
+ "hello": {
+  "api": 1,
+  "app": "IDR Initiation Prep Studio",
+  "email": "us.desk@demo.example",
+  "name": "US Desk Demo",
+  "role": "US Member",
+  "today": "2026-12-07",
+  "nipMethods": [
+   "Email",
+   "Mail",
+   "Fax",
+   "Portal"
+  ],
+  "sessionMinutes": 60,
+  "warnMinutes": 50,
+  "disputeMaxMb": 500,
+  "status": {
+   "draft": "Draft",
+   "ready": "Ready for US desk",
+   "filed": "Filed",
+   "returned": "Returned"
+  }
+ },
+ "queue": [
+  {
+   "id": "IDR-DEMO-012",
+   "status": "Ready for US desk",
+   "team": "Team 2",
+   "rcm": "m.khoury@demo.example",
+   "plan": "UMR",
+   "kind": "Batched Items or Services",
+   "lines": 2,
+   "updatedAt": "2026-12-07 17:09:19",
+   "updatedBy": "j.saad@demo.example",
+   "returnReason": "",
+   "pdf": "https://drive.google.com/file/d/F000048/view",
+   "portalNumber": "",
+   "idreStatus": "",
+   "initiateBy": "2026-12-18",
+   "daysLeft": 10,
+   "band": "early",
+   "opens": "2026-12-15",
+   "extension": false
+  },
+  {
+   "id": "IDR-DEMO-009",
+   "status": "Ready for US desk",
+   "team": "Team 9",
+   "rcm": "l.nassar@demo.example",
+   "plan": "BCBS",
+   "kind": "Batched Items or Services",
+   "lines": 3,
+   "updatedAt": "2026-12-07 17:09:19",
+   "updatedBy": "j.saad@demo.example",
+   "returnReason": "",
+   "pdf": "https://drive.google.com/file/d/F000045/view",
+   "portalNumber": "",
+   "idreStatus": "",
+   "initiateBy": "2026-11-27",
+   "daysLeft": -6,
+   "band": "late",
+   "opens": "2026-11-23",
+   "extension": true
+  },
+  {
+   "id": "IDR-DEMO-008",
+   "status": "Ready for US desk",
+   "team": "Team 8",
+   "rcm": "j.saad@demo.example",
+   "plan": "UMR",
+   "kind": "Batched Items or Services",
+   "lines": 12,
+   "updatedAt": "2026-12-07 17:09:19",
+   "updatedBy": "m.khoury@demo.example",
+   "returnReason": "",
+   "pdf": "https://drive.google.com/file/d/F000044/view",
+   "portalNumber": "",
+   "idreStatus": "",
+   "initiateBy": "2026-12-10",
+   "daysLeft": 4,
+   "band": "window",
+   "opens": "2026-12-07",
+   "extension": false
+  },
+  {
+   "id": "IDR-DEMO-007",
+   "status": "Ready for US desk",
+   "team": "Team 7",
+   "rcm": "m.khoury@demo.example",
+   "plan": "UHC",
+   "kind": "Batched Items or Services",
+   "lines": 5,
+   "updatedAt": "2026-12-07 17:09:19",
+   "updatedBy": "r.haddad@demo.example",
+   "returnReason": "",
+   "pdf": "https://drive.google.com/file/d/F000043/view",
+   "portalNumber": "",
+   "idreStatus": "",
+   "initiateBy": "2026-12-07",
+   "daysLeft": 1,
+   "band": "window",
+   "opens": "2026-12-02",
+   "extension": false
+  },
+  {
+   "id": "IDR-DEMO-006",
+   "status": "Ready for US desk",
+   "team": "Team 6",
+   "rcm": "r.haddad@demo.example",
+   "plan": "Cigna",
+   "kind": "Single Line Item – Bundled",
+   "lines": 3,
+   "updatedAt": "2026-12-06 17:09:19",
+   "updatedBy": "j.saad@demo.example",
+   "returnReason": "",
+   "pdf": "https://drive.google.com/file/d/F000042/view",
+   "portalNumber": "",
+   "idreStatus": "",
+   "initiateBy": "2026-12-08",
+   "daysLeft": 2,
+   "band": "window",
+   "opens": "2026-12-03",
+   "extension": false
+  },
+  {
+   "id": "IDR-DEMO-005",
+   "status": "Ready for US desk",
+   "team": "Team 5",
+   "rcm": "s.aoun@demo.example",
+   "plan": "BCBS",
+   "kind": "Single Line Item – Not Bundled",
+   "lines": 1,
+   "updatedAt": "2026-12-05 17:09:19",
+   "updatedBy": "m.khoury@demo.example",
+   "returnReason": "",
+   "pdf": "https://drive.google.com/file/d/F000041/view",
+   "portalNumber": "",
+   "idreStatus": "",
+   "initiateBy": "2026-12-09",
+   "daysLeft": 3,
+   "band": "window",
+   "opens": "2026-12-04",
+   "extension": false
+  }
+ ],
+ "plans": {
+  "IDR-DEMO-012": {
+   "api": 1,
+   "id": "IDR-DEMO-012",
+   "status": "Ready for US desk",
+   "kind": "Batched Items or Services",
+   "disputeType": "batched",
+   "batchQualifies": true,
+   "providerName": "Capital Health, PLLC",
+   "planName": "UMR",
+   "onStartDate": "2026-10-30",
+   "deadline": {
+    "band": "early",
+    "opens": "2026-12-15",
+    "initiateBy": "2026-12-18",
+    "daysLeft": 10
+   },
+   "notOpen": true,
+   "portalNumber": "",
+   "warnings": [
+    "Filing window opens 12/15/2026 (open negotiation business day 25 today). The US desk can file from 12/15/2026 to 12/18/2026."
+   ],
+   "pages": [
+    {
+     "id": "qual",
+     "title": "Introduction & Qualification Questions",
+     "step": "Introduction & Qualification Questions · page 1",
+     "sections": [
+      {
+       "title": "",
+       "fields": [
+        {
+         "key": "q_prior_2022",
+         "label": "Was the service in question provided prior to 1/1/2022?",
+         "type": "radio",
+         "required": true,
+         "list": "YesNo",
+         "value": "No"
+        },
+        {
+         "key": "q_acting_as",
+         "label": "I am (or I am acting on behalf of) a:",
+         "type": "radio",
+         "required": true,
+         "list": "ActingAs",
+         "value": "Health care provider"
+        },
+        {
+         "key": "tin",
+         "label": "Tax ID:",
+         "type": "text",
+         "required": false,
+         "value": "872524265"
+        },
+        {
+         "key": "npi",
+         "label": "National Provider Identifier (NPI):",
+         "type": "text",
+         "required": false,
+         "value": "1609548056"
+        },
+        {
+         "key": "q_plan_type",
+         "label": "Health Plan Type:",
+         "type": "select",
+         "required": true,
+         "list": "HealthPlanType",
+         "value": "Either partially or fully self-insured ERISA group health plan"
+        },
+        {
+         "key": "on_start_date",
+         "label": "When did the open negotiation period start?",
+         "type": "date",
+         "required": true,
+         "value": "Oct 30, 2026"
+        },
+        {
+         "key": "on_evidence",
+         "label": "Upload evidence of the open negotiation period start date (for example, the notice or notices of open negotiation sent to the non-initiating party).",
+         "type": "file",
+         "required": true,
+         "files": [
+          {
+           "fileId": "F000038",
+           "name": "Open negotiation notice - IDR-DEMO-012.pdf",
+           "size": 20480
+          }
+         ]
+        },
+        {
+         "key": "consent_waiver",
+         "label": "Did the health care provider or health care facility get consent from the participant, beneficiary, or enrollee to waive surprise billing protections for these items or services?",
+         "type": "radio",
+         "required": true,
+         "list": "YesNo",
+         "value": "No"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dtype",
+     "title": "Dispute Type",
+     "step": "Dispute Type · page 2",
+     "sections": [
+      {
+       "title": "",
+       "fields": [
+        {
+         "key": "dispute_type",
+         "label": "What are you disputing today?",
+         "type": "radio",
+         "required": true,
+         "list": "DisputeType",
+         "value": "A batched dispute",
+         "alt": "I’m disputing multiple items or services related to the treatment of a similar condition."
+        },
+        {
+         "key": "batch_qualifies",
+         "label": "I reviewed the batching questions and this dispute qualifies",
+         "type": "check",
+         "required": true,
+         "value": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "init",
+     "title": "Initiating Party Contact Information",
+     "step": "Contact Information · initiating party · page 3",
+     "sections": [
+      {
+       "title": "Name and Address Information",
+       "fields": [
+        {
+         "key": "prov_name",
+         "label": "Health care provider name:",
+         "type": "combo",
+         "required": true,
+         "list": "BillingEntity",
+         "value": "Capital Health, PLLC"
+        },
+        {
+         "key": "prov_group_name",
+         "label": "Hospital, Health Care Facility or Group Name:",
+         "type": "text",
+         "required": true,
+         "value": "Totalcare ER, Cedar Hill"
+        },
+        {
+         "key": "prov_email",
+         "label": "Email:",
+         "type": "email",
+         "required": true,
+         "value": "cedarhill.negotiations@totalcare.us"
+        },
+        {
+         "key": "prov_phone",
+         "label": "Phone:",
+         "type": "phone",
+         "required": true,
+         "value": "(817) 566-1232"
+        },
+        {
+         "key": "prov_fax",
+         "label": "Fax:",
+         "type": "phone",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "prov_addr1",
+         "label": "Mailing Address:",
+         "type": "text",
+         "required": true,
+         "value": "6049 S. Hulen St."
+        },
+        {
+         "key": "prov_addr2",
+         "label": "Mailing Address Line 2:",
+         "type": "text",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "prov_city",
+         "label": "City:",
+         "type": "text",
+         "required": true,
+         "value": "Fort Worth"
+        },
+        {
+         "key": "prov_state",
+         "label": "State:",
+         "type": "select",
+         "required": true,
+         "list": "State",
+         "value": "TX"
+        },
+        {
+         "key": "prov_zip",
+         "label": "ZIP Code:",
+         "type": "zip",
+         "required": true,
+         "value": "76132"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "noninit",
+     "title": "Non-Initiating Party Contact Information",
+     "step": "Contact Information · non-initiating party · page 4",
+     "sections": [
+      {
+       "title": "Insurance provider type",
+       "fields": [
+        {
+         "key": "plan_role",
+         "label": "Select one of the insurance provider types below:",
+         "type": "radio",
+         "required": true,
+         "list": "PlanRole",
+         "value": "Group health plan"
+        }
+       ]
+      },
+      {
+       "title": "Name and Address Information",
+       "fields": [
+        {
+         "key": "plan_name",
+         "label": "Health Insurance Plan or Company:",
+         "type": "combo",
+         "required": true,
+         "list": "Payer",
+         "value": "UMR"
+        },
+        {
+         "key": "plan_email",
+         "label": "Email:",
+         "type": "email",
+         "required": true,
+         "value": "idr@clearhealthcloud.com"
+        },
+        {
+         "key": "plan_phone",
+         "label": "Phone:",
+         "type": "phone",
+         "required": true,
+         "value": "(877) 233-1800"
+        },
+        {
+         "key": "plan_fax",
+         "label": "Fax:",
+         "type": "phone",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "plan_addr1",
+         "label": "Mailing Address:",
+         "type": "text",
+         "required": true,
+         "value": "PO BOX 30541"
+        },
+        {
+         "key": "plan_addr2",
+         "label": "Mailing Address Line 2:",
+         "type": "text",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "plan_city",
+         "label": "City:",
+         "type": "text",
+         "required": true,
+         "value": "SALT LAKE CITY"
+        },
+        {
+         "key": "plan_state",
+         "label": "State:",
+         "type": "select",
+         "required": true,
+         "list": "State",
+         "value": "UT"
+        },
+        {
+         "key": "plan_zip",
+         "label": "ZIP Code:",
+         "type": "zip",
+         "required": true,
+         "value": "84130"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "linePage": {
+    "id": "lines",
+    "title": "Dispute Line Items",
+    "step": "Dispute Line Items · page 5"
+   },
+   "lines": [
+    {
+     "lineNo": 1,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "EMERGENCY ROOM SERVICE"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO71101"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 18, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "1262.29"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "99283"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "1262.29"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000039",
+         "name": "EOB - IDR-DEMO-012.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 2,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "COMPLETE CBC W/AUTO DIFF WBC"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO71101"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 16, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "196.67"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "85025"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "196.67"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000039",
+         "name": "EOB - IDR-DEMO-012.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "finalPage": {
+    "id": "final",
+    "title": "Preferred Certified IDR Entity & Conflict of Interest",
+    "step": "Preferred Certified IDR Entity & Conflict of Interest · page 6",
+    "sections": [
+     {
+      "title": "Preferred Certified IDR Entity Selection",
+      "fields": [
+       {
+        "key": "idr_entity",
+        "label": "IDRE legal business name:",
+        "type": "combo",
+        "required": true,
+        "list": "IdrEntity",
+        "value": "Maximus Federal Services Inc"
+       }
+      ]
+     },
+     {
+      "title": "Conflict of Interest Attestation",
+      "fields": [
+       {
+        "key": "third_party_attest",
+        "label": "Is the undersigned individual below a third-party administrator or other service provider initiating on behalf of the plan, issuer, carrier, or Health Care Provider/Health Care Facility/Provider of Air Ambulance Services?",
+        "type": "radio",
+        "required": true,
+        "list": "YesNo",
+        "value": "No"
+       },
+       {
+        "key": "coi_attest",
+        "label": "I (We), the undersigned initiating party (or representative of the initiating party), attest that to the best of my knowledge the preferred certified IDR entity does not have a disqualifying conflict of interest and that the item(s) and/or service(s) at issue are qualified IDR item(s) and/or service(s) within the scope of the Federal IDR process.",
+        "type": "check",
+        "required": true,
+        "value": true
+       }
+      ]
+     }
+    ]
+   },
+   "reviewPage": {
+    "id": "review",
+    "title": "Review & Submit",
+    "step": "Review & Submit · page 7"
+   },
+   "portalBytes": 40960
+  },
+  "IDR-DEMO-009": {
+   "api": 1,
+   "id": "IDR-DEMO-009",
+   "status": "Ready for US desk",
+   "kind": "Batched Items or Services",
+   "disputeType": "batched",
+   "batchQualifies": true,
+   "providerName": "Silver Alliance, LLC",
+   "planName": "BCBS",
+   "onStartDate": "2026-10-08",
+   "deadline": {
+    "band": "late",
+    "opens": "2026-11-23",
+    "initiateBy": "2026-11-27",
+    "daysLeft": -6
+   },
+   "notOpen": false,
+   "portalNumber": "",
+   "warnings": [],
+   "pages": [
+    {
+     "id": "qual",
+     "title": "Introduction & Qualification Questions",
+     "step": "Introduction & Qualification Questions · page 1",
+     "sections": [
+      {
+       "title": "",
+       "fields": [
+        {
+         "key": "q_prior_2022",
+         "label": "Was the service in question provided prior to 1/1/2022?",
+         "type": "radio",
+         "required": true,
+         "list": "YesNo",
+         "value": "No"
+        },
+        {
+         "key": "q_acting_as",
+         "label": "I am (or I am acting on behalf of) a:",
+         "type": "radio",
+         "required": true,
+         "list": "ActingAs",
+         "value": "Health care facility"
+        },
+        {
+         "key": "tin",
+         "label": "Tax ID:",
+         "type": "text",
+         "required": false,
+         "value": "862923814"
+        },
+        {
+         "key": "npi",
+         "label": "National Provider Identifier (NPI):",
+         "type": "text",
+         "required": false,
+         "value": "1972273233"
+        },
+        {
+         "key": "q_plan_type",
+         "label": "Health Plan Type:",
+         "type": "select",
+         "required": true,
+         "list": "HealthPlanType",
+         "value": "Either partially or fully self-insured ERISA group health plan"
+        },
+        {
+         "key": "on_start_date",
+         "label": "When did the open negotiation period start?",
+         "type": "date",
+         "required": true,
+         "value": "Oct 8, 2026"
+        },
+        {
+         "key": "on_evidence",
+         "label": "Upload evidence of the open negotiation period start date (for example, the notice or notices of open negotiation sent to the non-initiating party).",
+         "type": "file",
+         "required": true,
+         "files": [
+          {
+           "fileId": "F000028",
+           "name": "Open negotiation notice - IDR-DEMO-009.pdf",
+           "size": 20480
+          }
+         ]
+        },
+        {
+         "key": "extension_reason",
+         "label": "Extension justification reason:",
+         "type": "radio",
+         "required": true,
+         "list": "ExtensionReason",
+         "value": "The item(s) or service(s) under dispute was subject to the cooling off period.",
+         "alt": "Cooling off period"
+        },
+        {
+         "key": "cooling_dispute_ref",
+         "label": "Dispute Reference Number:",
+         "type": "text",
+         "required": true,
+         "value": "DISP-100008"
+        },
+        {
+         "key": "cooling_docs",
+         "label": "Upload a copy of the payment determination(s) that initiated the cooling off period (all of them if cooling off periods overlap).",
+         "type": "file",
+         "required": true,
+         "files": [
+          {
+           "fileId": "F000029",
+           "name": "Payment determination - DISP-100008.pdf",
+           "size": 20480
+          }
+         ]
+        },
+        {
+         "key": "consent_waiver",
+         "label": "Did the health care provider or health care facility get consent from the participant, beneficiary, or enrollee to waive surprise billing protections for these items or services?",
+         "type": "radio",
+         "required": true,
+         "list": "YesNo",
+         "value": "No"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dtype",
+     "title": "Dispute Type",
+     "step": "Dispute Type · page 2",
+     "sections": [
+      {
+       "title": "",
+       "fields": [
+        {
+         "key": "dispute_type",
+         "label": "What are you disputing today?",
+         "type": "radio",
+         "required": true,
+         "list": "DisputeType",
+         "value": "A batched dispute",
+         "alt": "I’m disputing multiple items or services related to the treatment of a similar condition."
+        },
+        {
+         "key": "batch_qualifies",
+         "label": "I reviewed the batching questions and this dispute qualifies",
+         "type": "check",
+         "required": true,
+         "value": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "init",
+     "title": "Initiating Party Contact Information",
+     "step": "Contact Information · initiating party · page 3",
+     "sections": [
+      {
+       "title": "Name and Address Information",
+       "fields": [
+        {
+         "key": "prov_name",
+         "label": "Health care provider name:",
+         "type": "combo",
+         "required": true,
+         "list": "BillingEntity",
+         "value": "Silver Alliance, LLC"
+        },
+        {
+         "key": "prov_group_name",
+         "label": "Hospital, Health Care Facility or Group Name:",
+         "type": "text",
+         "required": true,
+         "value": "Totalcare ER, Cedar Hill"
+        },
+        {
+         "key": "prov_email",
+         "label": "Email:",
+         "type": "email",
+         "required": true,
+         "value": "cedarhill.negotiations@totalcare.us"
+        },
+        {
+         "key": "prov_phone",
+         "label": "Phone:",
+         "type": "phone",
+         "required": true,
+         "value": "(817) 566-1232"
+        },
+        {
+         "key": "prov_fax",
+         "label": "Fax:",
+         "type": "phone",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "prov_addr1",
+         "label": "Mailing Address:",
+         "type": "text",
+         "required": true,
+         "value": "6049 S. Hulen St."
+        },
+        {
+         "key": "prov_addr2",
+         "label": "Mailing Address Line 2:",
+         "type": "text",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "prov_city",
+         "label": "City:",
+         "type": "text",
+         "required": true,
+         "value": "Fort Worth"
+        },
+        {
+         "key": "prov_state",
+         "label": "State:",
+         "type": "select",
+         "required": true,
+         "list": "State",
+         "value": "TX"
+        },
+        {
+         "key": "prov_zip",
+         "label": "ZIP Code:",
+         "type": "zip",
+         "required": true,
+         "value": "76132"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "noninit",
+     "title": "Non-Initiating Party Contact Information",
+     "step": "Contact Information · non-initiating party · page 4",
+     "sections": [
+      {
+       "title": "Insurance provider type",
+       "fields": [
+        {
+         "key": "plan_role",
+         "label": "Select one of the insurance provider types below:",
+         "type": "radio",
+         "required": true,
+         "list": "PlanRole",
+         "value": "Group health plan"
+        }
+       ]
+      },
+      {
+       "title": "Name and Address Information",
+       "fields": [
+        {
+         "key": "plan_name",
+         "label": "Health Insurance Plan or Company:",
+         "type": "combo",
+         "required": true,
+         "list": "Payer",
+         "value": "BCBS"
+        },
+        {
+         "key": "plan_email",
+         "label": "Email:",
+         "type": "email",
+         "required": true,
+         "value": "nsa.disputes@bcbstx.com"
+        },
+        {
+         "key": "plan_phone",
+         "label": "Phone:",
+         "type": "phone",
+         "required": true,
+         "value": "(800) 451-0287"
+        },
+        {
+         "key": "plan_fax",
+         "label": "Fax:",
+         "type": "phone",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "plan_addr1",
+         "label": "Mailing Address:",
+         "type": "text",
+         "required": true,
+         "value": "PO BOX 660044"
+        },
+        {
+         "key": "plan_addr2",
+         "label": "Mailing Address Line 2:",
+         "type": "text",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "plan_city",
+         "label": "City:",
+         "type": "text",
+         "required": true,
+         "value": "Dallas"
+        },
+        {
+         "key": "plan_state",
+         "label": "State:",
+         "type": "select",
+         "required": true,
+         "list": "State",
+         "value": "TX"
+        },
+        {
+         "key": "plan_zip",
+         "label": "ZIP Code:",
+         "type": "zip",
+         "required": true,
+         "value": "75266"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "linePage": {
+    "id": "lines",
+    "title": "Dispute Line Items",
+    "step": "Dispute Line Items · page 5"
+   },
+   "lines": [
+    {
+     "lineNo": 1,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "EMERGENCY ROOM SERVICE"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70801"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Sep 28, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "673.95"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "99284"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "673.95"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000030",
+         "name": "EOB - IDR-DEMO-009.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 2,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "PHARMACY"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70801"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Aug 29, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "278.46"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "J3490"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "278.46"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000030",
+         "name": "EOB - IDR-DEMO-009.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 3,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "AUTOMATIC BLOOD PRESSURE MONITOR"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70801"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Jul 30, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "404.80"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "A4670"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "404.80"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000030",
+         "name": "EOB - IDR-DEMO-009.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "finalPage": {
+    "id": "final",
+    "title": "Preferred Certified IDR Entity & Conflict of Interest",
+    "step": "Preferred Certified IDR Entity & Conflict of Interest · page 6",
+    "sections": [
+     {
+      "title": "Preferred Certified IDR Entity Selection",
+      "fields": [
+       {
+        "key": "idr_entity",
+        "label": "IDRE legal business name:",
+        "type": "combo",
+        "required": true,
+        "list": "IdrEntity",
+        "value": "Maximus Federal Services Inc"
+       }
+      ]
+     },
+     {
+      "title": "Conflict of Interest Attestation",
+      "fields": [
+       {
+        "key": "third_party_attest",
+        "label": "Is the undersigned individual below a third-party administrator or other service provider initiating on behalf of the plan, issuer, carrier, or Health Care Provider/Health Care Facility/Provider of Air Ambulance Services?",
+        "type": "radio",
+        "required": true,
+        "list": "YesNo",
+        "value": "No"
+       },
+       {
+        "key": "coi_attest",
+        "label": "I (We), the undersigned initiating party (or representative of the initiating party), attest that to the best of my knowledge the preferred certified IDR entity does not have a disqualifying conflict of interest and that the item(s) and/or service(s) at issue are qualified IDR item(s) and/or service(s) within the scope of the Federal IDR process.",
+        "type": "check",
+        "required": true,
+        "value": true
+       }
+      ]
+     }
+    ]
+   },
+   "reviewPage": {
+    "id": "review",
+    "title": "Review & Submit",
+    "step": "Review & Submit · page 7"
+   },
+   "portalBytes": 61440
+  },
+  "IDR-DEMO-008": {
+   "api": 1,
+   "id": "IDR-DEMO-008",
+   "status": "Ready for US desk",
+   "kind": "Batched Items or Services",
+   "disputeType": "batched",
+   "batchQualifies": true,
+   "providerName": "Capital Health, PLLC",
+   "planName": "UMR",
+   "onStartDate": "2026-10-22",
+   "deadline": {
+    "band": "window",
+    "opens": "2026-12-07",
+    "initiateBy": "2026-12-10",
+    "daysLeft": 4
+   },
+   "notOpen": false,
+   "portalNumber": "",
+   "warnings": [],
+   "pages": [
+    {
+     "id": "qual",
+     "title": "Introduction & Qualification Questions",
+     "step": "Introduction & Qualification Questions · page 1",
+     "sections": [
+      {
+       "title": "",
+       "fields": [
+        {
+         "key": "q_prior_2022",
+         "label": "Was the service in question provided prior to 1/1/2022?",
+         "type": "radio",
+         "required": true,
+         "list": "YesNo",
+         "value": "No"
+        },
+        {
+         "key": "q_acting_as",
+         "label": "I am (or I am acting on behalf of) a:",
+         "type": "radio",
+         "required": true,
+         "list": "ActingAs",
+         "value": "Health care provider"
+        },
+        {
+         "key": "tin",
+         "label": "Tax ID:",
+         "type": "text",
+         "required": false,
+         "value": "872524265"
+        },
+        {
+         "key": "npi",
+         "label": "National Provider Identifier (NPI):",
+         "type": "text",
+         "required": false,
+         "value": "1609548056"
+        },
+        {
+         "key": "q_plan_type",
+         "label": "Health Plan Type:",
+         "type": "select",
+         "required": true,
+         "list": "HealthPlanType",
+         "value": "Either partially or fully self-insured ERISA group health plan"
+        },
+        {
+         "key": "on_start_date",
+         "label": "When did the open negotiation period start?",
+         "type": "date",
+         "required": true,
+         "value": "Oct 22, 2026"
+        },
+        {
+         "key": "on_evidence",
+         "label": "Upload evidence of the open negotiation period start date (for example, the notice or notices of open negotiation sent to the non-initiating party).",
+         "type": "file",
+         "required": true,
+         "files": [
+          {
+           "fileId": "F000024",
+           "name": "Open negotiation notice - IDR-DEMO-008.pdf",
+           "size": 20480
+          }
+         ]
+        },
+        {
+         "key": "consent_waiver",
+         "label": "Did the health care provider or health care facility get consent from the participant, beneficiary, or enrollee to waive surprise billing protections for these items or services?",
+         "type": "radio",
+         "required": true,
+         "list": "YesNo",
+         "value": "No"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dtype",
+     "title": "Dispute Type",
+     "step": "Dispute Type · page 2",
+     "sections": [
+      {
+       "title": "",
+       "fields": [
+        {
+         "key": "dispute_type",
+         "label": "What are you disputing today?",
+         "type": "radio",
+         "required": true,
+         "list": "DisputeType",
+         "value": "A batched dispute",
+         "alt": "I’m disputing multiple items or services related to the treatment of a similar condition."
+        },
+        {
+         "key": "batch_qualifies",
+         "label": "I reviewed the batching questions and this dispute qualifies",
+         "type": "check",
+         "required": true,
+         "value": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "init",
+     "title": "Initiating Party Contact Information",
+     "step": "Contact Information · initiating party · page 3",
+     "sections": [
+      {
+       "title": "Name and Address Information",
+       "fields": [
+        {
+         "key": "prov_name",
+         "label": "Health care provider name:",
+         "type": "combo",
+         "required": true,
+         "list": "BillingEntity",
+         "value": "Capital Health, PLLC"
+        },
+        {
+         "key": "prov_group_name",
+         "label": "Hospital, Health Care Facility or Group Name:",
+         "type": "text",
+         "required": true,
+         "value": "Totalcare ER, Cedar Hill"
+        },
+        {
+         "key": "prov_email",
+         "label": "Email:",
+         "type": "email",
+         "required": true,
+         "value": "cedarhill.negotiations@totalcare.us"
+        },
+        {
+         "key": "prov_phone",
+         "label": "Phone:",
+         "type": "phone",
+         "required": true,
+         "value": "(817) 566-1232"
+        },
+        {
+         "key": "prov_fax",
+         "label": "Fax:",
+         "type": "phone",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "prov_addr1",
+         "label": "Mailing Address:",
+         "type": "text",
+         "required": true,
+         "value": "6049 S. Hulen St."
+        },
+        {
+         "key": "prov_addr2",
+         "label": "Mailing Address Line 2:",
+         "type": "text",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "prov_city",
+         "label": "City:",
+         "type": "text",
+         "required": true,
+         "value": "Fort Worth"
+        },
+        {
+         "key": "prov_state",
+         "label": "State:",
+         "type": "select",
+         "required": true,
+         "list": "State",
+         "value": "TX"
+        },
+        {
+         "key": "prov_zip",
+         "label": "ZIP Code:",
+         "type": "zip",
+         "required": true,
+         "value": "76132"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "noninit",
+     "title": "Non-Initiating Party Contact Information",
+     "step": "Contact Information · non-initiating party · page 4",
+     "sections": [
+      {
+       "title": "Insurance provider type",
+       "fields": [
+        {
+         "key": "plan_role",
+         "label": "Select one of the insurance provider types below:",
+         "type": "radio",
+         "required": true,
+         "list": "PlanRole",
+         "value": "Group health plan"
+        }
+       ]
+      },
+      {
+       "title": "Name and Address Information",
+       "fields": [
+        {
+         "key": "plan_name",
+         "label": "Health Insurance Plan or Company:",
+         "type": "combo",
+         "required": true,
+         "list": "Payer",
+         "value": "UMR"
+        },
+        {
+         "key": "plan_email",
+         "label": "Email:",
+         "type": "email",
+         "required": true,
+         "value": "idr@clearhealthcloud.com"
+        },
+        {
+         "key": "plan_phone",
+         "label": "Phone:",
+         "type": "phone",
+         "required": true,
+         "value": "(877) 233-1800"
+        },
+        {
+         "key": "plan_fax",
+         "label": "Fax:",
+         "type": "phone",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "plan_addr1",
+         "label": "Mailing Address:",
+         "type": "text",
+         "required": true,
+         "value": "PO BOX 30541"
+        },
+        {
+         "key": "plan_addr2",
+         "label": "Mailing Address Line 2:",
+         "type": "text",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "plan_city",
+         "label": "City:",
+         "type": "text",
+         "required": true,
+         "value": "SALT LAKE CITY"
+        },
+        {
+         "key": "plan_state",
+         "label": "State:",
+         "type": "select",
+         "required": true,
+         "list": "State",
+         "value": "UT"
+        },
+        {
+         "key": "plan_zip",
+         "label": "ZIP Code:",
+         "type": "zip",
+         "required": true,
+         "value": "84130"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "linePage": {
+    "id": "lines",
+    "title": "Dispute Line Items",
+    "step": "Dispute Line Items · page 5"
+   },
+   "lines": [
+    {
+     "lineNo": 1,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "EMERGENCY ROOM SERVICE"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70701"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 10, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "889.19"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "99283"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "889.19"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000025",
+         "name": "EOB - IDR-DEMO-008.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 2,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "CHLORHEXIDINE ANTISEPT"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70701"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 8, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "382.02"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "A4248"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "382.02"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000025",
+         "name": "EOB - IDR-DEMO-008.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 3,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "Injection, ketorolac tromethamine, per 15 mg"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70701"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 10, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "17.30"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "J1885"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "17.30"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000025",
+         "name": "EOB - IDR-DEMO-008.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 4,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "NEEDLES ONLY STERILE ANY SIZE EACH"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70701"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 9, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "105.76"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "A4215"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "105.76"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000025",
+         "name": "EOB - IDR-DEMO-008.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 5,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "PHARMACY"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70701"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 8, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "276.32"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "J3490"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "276.32"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000025",
+         "name": "EOB - IDR-DEMO-008.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 6,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "AUTOMATIC BLOOD PRESSURE MONITOR"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70701"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 10, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "291.48"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "A4670"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "291.48"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000025",
+         "name": "EOB - IDR-DEMO-008.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 7,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "MEASURE BLOOD OXYGEN LEVEL"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70701"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 9, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "312.72"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "94761"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "312.72"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000025",
+         "name": "EOB - IDR-DEMO-008.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 8,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "URINE PREGNANCY TEST"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70701"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 8, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "81.76"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "81025"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "81.76"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000025",
+         "name": "EOB - IDR-DEMO-008.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 9,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "ADHESIVE BANDAGE, FIRST-AID"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70701"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 10, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "21.51"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "A6413"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "21.51"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000025",
+         "name": "EOB - IDR-DEMO-008.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 10,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "CT HEAD/BRAIN W/O DYE"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70701"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 9, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "224.70"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "70450"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "224.70"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000025",
+         "name": "EOB - IDR-DEMO-008.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 11,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "THERAPY/PROPHYLAXIS/DIAGNOSIS INJECTION, SC/IM"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70701"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 8, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "255.81"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "96372"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "255.81"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000025",
+         "name": "EOB - IDR-DEMO-008.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 12,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "CT NECK SPINE W/O DYE"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70701"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 10, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "227.47"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "72125"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "227.47"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000025",
+         "name": "EOB - IDR-DEMO-008.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "finalPage": {
+    "id": "final",
+    "title": "Preferred Certified IDR Entity & Conflict of Interest",
+    "step": "Preferred Certified IDR Entity & Conflict of Interest · page 6",
+    "sections": [
+     {
+      "title": "Preferred Certified IDR Entity Selection",
+      "fields": [
+       {
+        "key": "idr_entity",
+        "label": "IDRE legal business name:",
+        "type": "combo",
+        "required": true,
+        "list": "IdrEntity",
+        "value": "Maximus Federal Services Inc"
+       }
+      ]
+     },
+     {
+      "title": "Conflict of Interest Attestation",
+      "fields": [
+       {
+        "key": "third_party_attest",
+        "label": "Is the undersigned individual below a third-party administrator or other service provider initiating on behalf of the plan, issuer, carrier, or Health Care Provider/Health Care Facility/Provider of Air Ambulance Services?",
+        "type": "radio",
+        "required": true,
+        "list": "YesNo",
+        "value": "No"
+       },
+       {
+        "key": "coi_attest",
+        "label": "I (We), the undersigned initiating party (or representative of the initiating party), attest that to the best of my knowledge the preferred certified IDR entity does not have a disqualifying conflict of interest and that the item(s) and/or service(s) at issue are qualified IDR item(s) and/or service(s) within the scope of the Federal IDR process.",
+        "type": "check",
+        "required": true,
+        "value": true
+       }
+      ]
+     },
+     {
+      "title": "Additional Supporting Documentation",
+      "fields": [
+       {
+        "key": "additional_docs",
+        "label": "Upload any additional supporting documentation that is relevant to the dispute.",
+        "type": "file",
+        "required": false,
+        "files": [
+         {
+          "fileId": "F000026",
+          "name": "UB04 form - IDR-DEMO-008.pdf",
+          "size": 20480
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "reviewPage": {
+    "id": "review",
+    "title": "Review & Submit",
+    "step": "Review & Submit · page 7"
+   },
+   "portalBytes": 61440
+  },
+  "IDR-DEMO-007": {
+   "api": 1,
+   "id": "IDR-DEMO-007",
+   "status": "Ready for US desk",
+   "kind": "Batched Items or Services",
+   "disputeType": "batched",
+   "batchQualifies": true,
+   "providerName": "Silver Alliance, LLC",
+   "planName": "UHC",
+   "onStartDate": "2026-10-19",
+   "deadline": {
+    "band": "window",
+    "opens": "2026-12-02",
+    "initiateBy": "2026-12-07",
+    "daysLeft": 1
+   },
+   "notOpen": false,
+   "portalNumber": "",
+   "warnings": [],
+   "pages": [
+    {
+     "id": "qual",
+     "title": "Introduction & Qualification Questions",
+     "step": "Introduction & Qualification Questions · page 1",
+     "sections": [
+      {
+       "title": "",
+       "fields": [
+        {
+         "key": "q_prior_2022",
+         "label": "Was the service in question provided prior to 1/1/2022?",
+         "type": "radio",
+         "required": true,
+         "list": "YesNo",
+         "value": "No"
+        },
+        {
+         "key": "q_acting_as",
+         "label": "I am (or I am acting on behalf of) a:",
+         "type": "radio",
+         "required": true,
+         "list": "ActingAs",
+         "value": "Health care facility"
+        },
+        {
+         "key": "tin",
+         "label": "Tax ID:",
+         "type": "text",
+         "required": false,
+         "value": "862923814"
+        },
+        {
+         "key": "npi",
+         "label": "National Provider Identifier (NPI):",
+         "type": "text",
+         "required": false,
+         "value": "1972273233"
+        },
+        {
+         "key": "q_plan_type",
+         "label": "Health Plan Type:",
+         "type": "select",
+         "required": true,
+         "list": "HealthPlanType",
+         "value": "Either partially or fully self-insured ERISA group health plan"
+        },
+        {
+         "key": "on_start_date",
+         "label": "When did the open negotiation period start?",
+         "type": "date",
+         "required": true,
+         "value": "Oct 19, 2026"
+        },
+        {
+         "key": "on_evidence",
+         "label": "Upload evidence of the open negotiation period start date (for example, the notice or notices of open negotiation sent to the non-initiating party).",
+         "type": "file",
+         "required": true,
+         "files": [
+          {
+           "fileId": "F000020",
+           "name": "Open negotiation notice - IDR-DEMO-007.pdf",
+           "size": 20480
+          }
+         ]
+        },
+        {
+         "key": "consent_waiver",
+         "label": "Did the health care provider or health care facility get consent from the participant, beneficiary, or enrollee to waive surprise billing protections for these items or services?",
+         "type": "radio",
+         "required": true,
+         "list": "YesNo",
+         "value": "No"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dtype",
+     "title": "Dispute Type",
+     "step": "Dispute Type · page 2",
+     "sections": [
+      {
+       "title": "",
+       "fields": [
+        {
+         "key": "dispute_type",
+         "label": "What are you disputing today?",
+         "type": "radio",
+         "required": true,
+         "list": "DisputeType",
+         "value": "A batched dispute",
+         "alt": "I’m disputing multiple items or services related to the treatment of a similar condition."
+        },
+        {
+         "key": "batch_qualifies",
+         "label": "I reviewed the batching questions and this dispute qualifies",
+         "type": "check",
+         "required": true,
+         "value": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "init",
+     "title": "Initiating Party Contact Information",
+     "step": "Contact Information · initiating party · page 3",
+     "sections": [
+      {
+       "title": "Name and Address Information",
+       "fields": [
+        {
+         "key": "prov_name",
+         "label": "Health care provider name:",
+         "type": "combo",
+         "required": true,
+         "list": "BillingEntity",
+         "value": "Silver Alliance, LLC"
+        },
+        {
+         "key": "prov_group_name",
+         "label": "Hospital, Health Care Facility or Group Name:",
+         "type": "text",
+         "required": true,
+         "value": "Totalcare ER, Cedar Hill"
+        },
+        {
+         "key": "prov_email",
+         "label": "Email:",
+         "type": "email",
+         "required": true,
+         "value": "cedarhill.negotiations@totalcare.us"
+        },
+        {
+         "key": "prov_phone",
+         "label": "Phone:",
+         "type": "phone",
+         "required": true,
+         "value": "(817) 566-1232"
+        },
+        {
+         "key": "prov_fax",
+         "label": "Fax:",
+         "type": "phone",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "prov_addr1",
+         "label": "Mailing Address:",
+         "type": "text",
+         "required": true,
+         "value": "6049 S. Hulen St."
+        },
+        {
+         "key": "prov_addr2",
+         "label": "Mailing Address Line 2:",
+         "type": "text",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "prov_city",
+         "label": "City:",
+         "type": "text",
+         "required": true,
+         "value": "Fort Worth"
+        },
+        {
+         "key": "prov_state",
+         "label": "State:",
+         "type": "select",
+         "required": true,
+         "list": "State",
+         "value": "TX"
+        },
+        {
+         "key": "prov_zip",
+         "label": "ZIP Code:",
+         "type": "zip",
+         "required": true,
+         "value": "76132"
+        }
+       ]
+      },
+      {
+       "title": "Primary point of contact if different from above:",
+       "fields": [
+        {
+         "key": "prov_p1_name",
+         "label": "Primary Contact Name:",
+         "type": "text",
+         "required": false,
+         "value": "K. Daher"
+        },
+        {
+         "key": "prov_p1_email",
+         "label": "Email:",
+         "type": "email",
+         "required": true,
+         "value": "idr.team7@er-demo.example"
+        },
+        {
+         "key": "prov_p1_phone",
+         "label": "Phone:",
+         "type": "phone",
+         "required": true,
+         "value": "(817) 555-0406"
+        },
+        {
+         "key": "prov_p1_addr1",
+         "label": "Mailing Address:",
+         "type": "text",
+         "required": true,
+         "value": "566 Elm St"
+        },
+        {
+         "key": "prov_p1_addr2",
+         "label": "Mailing Address Line 2:",
+         "type": "text",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "prov_p1_city",
+         "label": "City:",
+         "type": "text",
+         "required": true,
+         "value": "Fort Worth"
+        },
+        {
+         "key": "prov_p1_state",
+         "label": "State:",
+         "type": "select",
+         "required": true,
+         "list": "State",
+         "value": "TX"
+        },
+        {
+         "key": "prov_p1_zip",
+         "label": "ZIP Code:",
+         "type": "zip",
+         "required": true,
+         "value": "76132"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "noninit",
+     "title": "Non-Initiating Party Contact Information",
+     "step": "Contact Information · non-initiating party · page 4",
+     "sections": [
+      {
+       "title": "Insurance provider type",
+       "fields": [
+        {
+         "key": "plan_role",
+         "label": "Select one of the insurance provider types below:",
+         "type": "radio",
+         "required": true,
+         "list": "PlanRole",
+         "value": "Group health plan"
+        }
+       ]
+      },
+      {
+       "title": "Name and Address Information",
+       "fields": [
+        {
+         "key": "plan_name",
+         "label": "Health Insurance Plan or Company:",
+         "type": "combo",
+         "required": true,
+         "list": "Payer",
+         "value": "UHC"
+        },
+        {
+         "key": "plan_email",
+         "label": "Email:",
+         "type": "email",
+         "required": true,
+         "value": "uhg_idr_disputes@uhc.com"
+        },
+        {
+         "key": "plan_phone",
+         "label": "Phone:",
+         "type": "phone",
+         "required": true,
+         "value": "(877) 842-3210"
+        },
+        {
+         "key": "plan_fax",
+         "label": "Fax:",
+         "type": "phone",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "plan_addr1",
+         "label": "Mailing Address:",
+         "type": "text",
+         "required": true,
+         "value": "PO Box 30783"
+        },
+        {
+         "key": "plan_addr2",
+         "label": "Mailing Address Line 2:",
+         "type": "text",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "plan_city",
+         "label": "City:",
+         "type": "text",
+         "required": true,
+         "value": "Salt Lake City"
+        },
+        {
+         "key": "plan_state",
+         "label": "State:",
+         "type": "select",
+         "required": true,
+         "list": "State",
+         "value": "UT"
+        },
+        {
+         "key": "plan_zip",
+         "label": "ZIP Code:",
+         "type": "zip",
+         "required": true,
+         "value": "84130-0783"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "linePage": {
+    "id": "lines",
+    "title": "Dispute Line Items",
+    "step": "Dispute Line Items · page 5"
+   },
+   "lines": [
+    {
+     "lineNo": 1,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "EMERGENCY ROOM SERVICE"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70601"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 7, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "1218.92"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "99284"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "121.89"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "1097.03"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000021",
+         "name": "EOB - IDR-DEMO-007.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 2,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "HEPATIC FUNCTION PANEL"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70601"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 5, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "131.81"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "80076"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": [
+        "25",
+        "59"
+       ]
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "131.81"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000021",
+         "name": "EOB - IDR-DEMO-007.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 3,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "DRAINAGE OF SKIN ABSCESS"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70601"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 7, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "370.52"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "10061"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "370.52"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000021",
+         "name": "EOB - IDR-DEMO-007.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 4,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "Injection, ceftriaxone sodium, per 250 mg"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70601"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 6, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "227.50"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "J0696"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "227.50"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000021",
+         "name": "EOB - IDR-DEMO-007.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 5,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "CHLORHEXIDINE ANTISEPT"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70601"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 5, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "25.08"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "A4248"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "25.08"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000021",
+         "name": "EOB - IDR-DEMO-007.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "finalPage": {
+    "id": "final",
+    "title": "Preferred Certified IDR Entity & Conflict of Interest",
+    "step": "Preferred Certified IDR Entity & Conflict of Interest · page 6",
+    "sections": [
+     {
+      "title": "Preferred Certified IDR Entity Selection",
+      "fields": [
+       {
+        "key": "idr_entity",
+        "label": "IDRE legal business name:",
+        "type": "combo",
+        "required": true,
+        "list": "IdrEntity",
+        "value": "Maximus Federal Services Inc"
+       }
+      ]
+     },
+     {
+      "title": "Conflict of Interest Attestation",
+      "fields": [
+       {
+        "key": "third_party_attest",
+        "label": "Is the undersigned individual below a third-party administrator or other service provider initiating on behalf of the plan, issuer, carrier, or Health Care Provider/Health Care Facility/Provider of Air Ambulance Services?",
+        "type": "radio",
+        "required": true,
+        "list": "YesNo",
+        "value": "No"
+       },
+       {
+        "key": "coi_attest",
+        "label": "I (We), the undersigned initiating party (or representative of the initiating party), attest that to the best of my knowledge the preferred certified IDR entity does not have a disqualifying conflict of interest and that the item(s) and/or service(s) at issue are qualified IDR item(s) and/or service(s) within the scope of the Federal IDR process.",
+        "type": "check",
+        "required": true,
+        "value": true
+       }
+      ]
+     },
+     {
+      "title": "Additional Supporting Documentation",
+      "fields": [
+       {
+        "key": "additional_docs",
+        "label": "Upload any additional supporting documentation that is relevant to the dispute.",
+        "type": "file",
+        "required": false,
+        "files": [
+         {
+          "fileId": "F000022",
+          "name": "UB04 form - IDR-DEMO-007.pdf",
+          "size": 20480
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "reviewPage": {
+    "id": "review",
+    "title": "Review & Submit",
+    "step": "Review & Submit · page 7"
+   },
+   "portalBytes": 61440
+  },
+  "IDR-DEMO-006": {
+   "api": 1,
+   "id": "IDR-DEMO-006",
+   "status": "Ready for US desk",
+   "kind": "Single Line Item – Bundled",
+   "disputeType": "single",
+   "batchQualifies": false,
+   "providerName": "Silver Alliance, LLC",
+   "planName": "Cigna",
+   "onStartDate": "2026-10-20",
+   "deadline": {
+    "band": "window",
+    "opens": "2026-12-03",
+    "initiateBy": "2026-12-08",
+    "daysLeft": 2
+   },
+   "notOpen": false,
+   "portalNumber": "",
+   "warnings": [],
+   "pages": [
+    {
+     "id": "qual",
+     "title": "Introduction & Qualification Questions",
+     "step": "Introduction & Qualification Questions · page 1",
+     "sections": [
+      {
+       "title": "",
+       "fields": [
+        {
+         "key": "q_prior_2022",
+         "label": "Was the service in question provided prior to 1/1/2022?",
+         "type": "radio",
+         "required": true,
+         "list": "YesNo",
+         "value": "No"
+        },
+        {
+         "key": "q_acting_as",
+         "label": "I am (or I am acting on behalf of) a:",
+         "type": "radio",
+         "required": true,
+         "list": "ActingAs",
+         "value": "Health care facility"
+        },
+        {
+         "key": "tin",
+         "label": "Tax ID:",
+         "type": "text",
+         "required": false,
+         "value": "862923814"
+        },
+        {
+         "key": "npi",
+         "label": "National Provider Identifier (NPI):",
+         "type": "text",
+         "required": false,
+         "value": "1972273233"
+        },
+        {
+         "key": "q_plan_type",
+         "label": "Health Plan Type:",
+         "type": "select",
+         "required": true,
+         "list": "HealthPlanType",
+         "value": "Either partially or fully self-insured ERISA group health plan"
+        },
+        {
+         "key": "on_start_date",
+         "label": "When did the open negotiation period start?",
+         "type": "date",
+         "required": true,
+         "value": "Oct 20, 2026"
+        },
+        {
+         "key": "on_evidence",
+         "label": "Upload evidence of the open negotiation period start date (for example, the notice or notices of open negotiation sent to the non-initiating party).",
+         "type": "file",
+         "required": true,
+         "files": [
+          {
+           "fileId": "F000017",
+           "name": "Open negotiation notice - IDR-DEMO-006.pdf",
+           "size": 20480
+          }
+         ]
+        },
+        {
+         "key": "consent_waiver",
+         "label": "Did the health care provider or health care facility get consent from the participant, beneficiary, or enrollee to waive surprise billing protections for these items or services?",
+         "type": "radio",
+         "required": true,
+         "list": "YesNo",
+         "value": "No"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dtype",
+     "title": "Dispute Type",
+     "step": "Dispute Type · page 2",
+     "sections": [
+      {
+       "title": "",
+       "fields": [
+        {
+         "key": "dispute_type",
+         "label": "What are you disputing today?",
+         "type": "radio",
+         "required": true,
+         "list": "DisputeType",
+         "value": "A single dispute",
+         "alt": "I’m disputing either (a) one service code that represents one item or service, or (b) one service code that represents multiple items or services (a bundled payment arrangement)."
+        },
+        {
+         "key": "bundled_payment",
+         "label": "Are you disputing a bundled payment arrangement (multiple items or services billed or reimbursed under one service code)?",
+         "type": "radio",
+         "required": true,
+         "list": "BundledPayment",
+         "value": "Yes"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "init",
+     "title": "Initiating Party Contact Information",
+     "step": "Contact Information · initiating party · page 3",
+     "sections": [
+      {
+       "title": "Name and Address Information",
+       "fields": [
+        {
+         "key": "prov_name",
+         "label": "Health care provider name:",
+         "type": "combo",
+         "required": true,
+         "list": "BillingEntity",
+         "value": "Silver Alliance, LLC"
+        },
+        {
+         "key": "prov_group_name",
+         "label": "Hospital, Health Care Facility or Group Name:",
+         "type": "text",
+         "required": true,
+         "value": "Totalcare ER, Cedar Hill"
+        },
+        {
+         "key": "prov_email",
+         "label": "Email:",
+         "type": "email",
+         "required": true,
+         "value": "cedarhill.negotiations@totalcare.us"
+        },
+        {
+         "key": "prov_phone",
+         "label": "Phone:",
+         "type": "phone",
+         "required": true,
+         "value": "(817) 566-1232"
+        },
+        {
+         "key": "prov_fax",
+         "label": "Fax:",
+         "type": "phone",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "prov_addr1",
+         "label": "Mailing Address:",
+         "type": "text",
+         "required": true,
+         "value": "6049 S. Hulen St."
+        },
+        {
+         "key": "prov_addr2",
+         "label": "Mailing Address Line 2:",
+         "type": "text",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "prov_city",
+         "label": "City:",
+         "type": "text",
+         "required": true,
+         "value": "Fort Worth"
+        },
+        {
+         "key": "prov_state",
+         "label": "State:",
+         "type": "select",
+         "required": true,
+         "list": "State",
+         "value": "TX"
+        },
+        {
+         "key": "prov_zip",
+         "label": "ZIP Code:",
+         "type": "zip",
+         "required": true,
+         "value": "76132"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "noninit",
+     "title": "Non-Initiating Party Contact Information",
+     "step": "Contact Information · non-initiating party · page 4",
+     "sections": [
+      {
+       "title": "Insurance provider type",
+       "fields": [
+        {
+         "key": "plan_role",
+         "label": "Select one of the insurance provider types below:",
+         "type": "radio",
+         "required": true,
+         "list": "PlanRole",
+         "value": "Group health plan"
+        }
+       ]
+      },
+      {
+       "title": "Name and Address Information",
+       "fields": [
+        {
+         "key": "plan_name",
+         "label": "Health Insurance Plan or Company:",
+         "type": "combo",
+         "required": true,
+         "list": "Payer",
+         "value": "Cigna"
+        },
+        {
+         "key": "plan_email",
+         "label": "Email:",
+         "type": "email",
+         "required": true,
+         "value": "nsaidr@multiplan.com"
+        },
+        {
+         "key": "plan_phone",
+         "label": "Phone:",
+         "type": "phone",
+         "required": true,
+         "value": "(800) 244-6224"
+        },
+        {
+         "key": "plan_fax",
+         "label": "Fax:",
+         "type": "phone",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "plan_addr1",
+         "label": "Mailing Address:",
+         "type": "text",
+         "required": true,
+         "value": "P.O. BOX 182223"
+        },
+        {
+         "key": "plan_addr2",
+         "label": "Mailing Address Line 2:",
+         "type": "text",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "plan_city",
+         "label": "City:",
+         "type": "text",
+         "required": true,
+         "value": "CHATTANOOGA"
+        },
+        {
+         "key": "plan_state",
+         "label": "State:",
+         "type": "select",
+         "required": true,
+         "list": "State",
+         "value": "TN"
+        },
+        {
+         "key": "plan_zip",
+         "label": "ZIP Code:",
+         "type": "zip",
+         "required": true,
+         "value": "37422-7223"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "linePage": {
+    "id": "lines",
+    "title": "Dispute Line Items",
+    "step": "Dispute Line Items · page 5"
+   },
+   "lines": [
+    {
+     "lineNo": 1,
+     "lineType": "Bundled Item or Service",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "EMERGENCY ROOM SERVICE"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70501"
+      },
+      {
+       "key": "line_type",
+       "label": "Item or Service Type",
+       "type": "radio",
+       "value": "Bundled Item or Service",
+       "required": true
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 8, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "1005.96"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "99283"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "1005.96"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000018",
+         "name": "EOB - IDR-DEMO-006.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 2,
+     "lineType": "Component Item or Service",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "URINALYSIS, AUTO, W/O SCOPE"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70501"
+      },
+      {
+       "key": "line_type",
+       "label": "Item or Service Type",
+       "type": "radio",
+       "value": "Component Item or Service",
+       "required": true
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 8, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "347.85"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "81003"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "347.85"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000018",
+         "name": "EOB - IDR-DEMO-006.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "lineNo": 3,
+     "lineType": "Component Item or Service",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "ASSAY OF AMYLASE"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70501"
+      },
+      {
+       "key": "line_type",
+       "label": "Item or Service Type",
+       "type": "radio",
+       "value": "Component Item or Service",
+       "required": true
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 8, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "123.89"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "82150"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "123.89"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000018",
+         "name": "EOB - IDR-DEMO-006.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "finalPage": {
+    "id": "final",
+    "title": "Preferred Certified IDR Entity & Conflict of Interest",
+    "step": "Preferred Certified IDR Entity & Conflict of Interest · page 6",
+    "sections": [
+     {
+      "title": "Preferred Certified IDR Entity Selection",
+      "fields": [
+       {
+        "key": "idr_entity",
+        "label": "IDRE legal business name:",
+        "type": "combo",
+        "required": true,
+        "list": "IdrEntity",
+        "value": "Capitol Bridge LLC"
+       }
+      ]
+     },
+     {
+      "title": "Conflict of Interest Attestation",
+      "fields": [
+       {
+        "key": "third_party_attest",
+        "label": "Is the undersigned individual below a third-party administrator or other service provider initiating on behalf of the plan, issuer, carrier, or Health Care Provider/Health Care Facility/Provider of Air Ambulance Services?",
+        "type": "radio",
+        "required": true,
+        "list": "YesNo",
+        "value": "No"
+       },
+       {
+        "key": "coi_attest",
+        "label": "I (We), the undersigned initiating party (or representative of the initiating party), attest that to the best of my knowledge the preferred certified IDR entity does not have a disqualifying conflict of interest and that the item(s) and/or service(s) at issue are qualified IDR item(s) and/or service(s) within the scope of the Federal IDR process.",
+        "type": "check",
+        "required": true,
+        "value": true
+       }
+      ]
+     }
+    ]
+   },
+   "reviewPage": {
+    "id": "review",
+    "title": "Review & Submit",
+    "step": "Review & Submit · page 7"
+   },
+   "portalBytes": 40960
+  },
+  "IDR-DEMO-005": {
+   "api": 1,
+   "id": "IDR-DEMO-005",
+   "status": "Ready for US desk",
+   "kind": "Single Line Item – Not Bundled",
+   "disputeType": "single",
+   "batchQualifies": false,
+   "providerName": "Silver Alliance, LLC",
+   "planName": "BCBS",
+   "onStartDate": "2026-10-21",
+   "deadline": {
+    "band": "window",
+    "opens": "2026-12-04",
+    "initiateBy": "2026-12-09",
+    "daysLeft": 3
+   },
+   "notOpen": false,
+   "portalNumber": "",
+   "warnings": [],
+   "pages": [
+    {
+     "id": "qual",
+     "title": "Introduction & Qualification Questions",
+     "step": "Introduction & Qualification Questions · page 1",
+     "sections": [
+      {
+       "title": "",
+       "fields": [
+        {
+         "key": "q_prior_2022",
+         "label": "Was the service in question provided prior to 1/1/2022?",
+         "type": "radio",
+         "required": true,
+         "list": "YesNo",
+         "value": "No"
+        },
+        {
+         "key": "q_acting_as",
+         "label": "I am (or I am acting on behalf of) a:",
+         "type": "radio",
+         "required": true,
+         "list": "ActingAs",
+         "value": "Health care facility"
+        },
+        {
+         "key": "tin",
+         "label": "Tax ID:",
+         "type": "text",
+         "required": false,
+         "value": "862923814"
+        },
+        {
+         "key": "npi",
+         "label": "National Provider Identifier (NPI):",
+         "type": "text",
+         "required": false,
+         "value": "1972273233"
+        },
+        {
+         "key": "q_plan_type",
+         "label": "Health Plan Type:",
+         "type": "select",
+         "required": true,
+         "list": "HealthPlanType",
+         "value": "Fully-insured ERISA group health plan"
+        },
+        {
+         "key": "on_start_date",
+         "label": "When did the open negotiation period start?",
+         "type": "date",
+         "required": true,
+         "value": "Oct 21, 2026"
+        },
+        {
+         "key": "on_evidence",
+         "label": "Upload evidence of the open negotiation period start date (for example, the notice or notices of open negotiation sent to the non-initiating party).",
+         "type": "file",
+         "required": true,
+         "files": [
+          {
+           "fileId": "F000014",
+           "name": "Open negotiation notice - IDR-DEMO-005.pdf",
+           "size": 20480
+          }
+         ]
+        },
+        {
+         "key": "consent_waiver",
+         "label": "Did the health care provider or health care facility get consent from the participant, beneficiary, or enrollee to waive surprise billing protections for these items or services?",
+         "type": "radio",
+         "required": true,
+         "list": "YesNo",
+         "value": "No"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dtype",
+     "title": "Dispute Type",
+     "step": "Dispute Type · page 2",
+     "sections": [
+      {
+       "title": "",
+       "fields": [
+        {
+         "key": "dispute_type",
+         "label": "What are you disputing today?",
+         "type": "radio",
+         "required": true,
+         "list": "DisputeType",
+         "value": "A single dispute",
+         "alt": "I’m disputing either (a) one service code that represents one item or service, or (b) one service code that represents multiple items or services (a bundled payment arrangement)."
+        },
+        {
+         "key": "bundled_payment",
+         "label": "Are you disputing a bundled payment arrangement (multiple items or services billed or reimbursed under one service code)?",
+         "type": "radio",
+         "required": true,
+         "list": "BundledPayment",
+         "value": "No"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "init",
+     "title": "Initiating Party Contact Information",
+     "step": "Contact Information · initiating party · page 3",
+     "sections": [
+      {
+       "title": "Name and Address Information",
+       "fields": [
+        {
+         "key": "prov_name",
+         "label": "Health care provider name:",
+         "type": "combo",
+         "required": true,
+         "list": "BillingEntity",
+         "value": "Silver Alliance, LLC"
+        },
+        {
+         "key": "prov_group_name",
+         "label": "Hospital, Health Care Facility or Group Name:",
+         "type": "text",
+         "required": true,
+         "value": "Totalcare ER, Cedar Hill"
+        },
+        {
+         "key": "prov_email",
+         "label": "Email:",
+         "type": "email",
+         "required": true,
+         "value": "cedarhill.negotiations@totalcare.us"
+        },
+        {
+         "key": "prov_phone",
+         "label": "Phone:",
+         "type": "phone",
+         "required": true,
+         "value": "(817) 566-1232"
+        },
+        {
+         "key": "prov_fax",
+         "label": "Fax:",
+         "type": "phone",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "prov_addr1",
+         "label": "Mailing Address:",
+         "type": "text",
+         "required": true,
+         "value": "6049 S. Hulen St."
+        },
+        {
+         "key": "prov_addr2",
+         "label": "Mailing Address Line 2:",
+         "type": "text",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "prov_city",
+         "label": "City:",
+         "type": "text",
+         "required": true,
+         "value": "Fort Worth"
+        },
+        {
+         "key": "prov_state",
+         "label": "State:",
+         "type": "select",
+         "required": true,
+         "list": "State",
+         "value": "TX"
+        },
+        {
+         "key": "prov_zip",
+         "label": "ZIP Code:",
+         "type": "zip",
+         "required": true,
+         "value": "76132"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "noninit",
+     "title": "Non-Initiating Party Contact Information",
+     "step": "Contact Information · non-initiating party · page 4",
+     "sections": [
+      {
+       "title": "Insurance provider type",
+       "fields": [
+        {
+         "key": "plan_role",
+         "label": "Select one of the insurance provider types below:",
+         "type": "radio",
+         "required": true,
+         "list": "PlanRole",
+         "value": "Group health plan"
+        }
+       ]
+      },
+      {
+       "title": "Name and Address Information",
+       "fields": [
+        {
+         "key": "plan_name",
+         "label": "Health Insurance Plan or Company:",
+         "type": "combo",
+         "required": true,
+         "list": "Payer",
+         "value": "BCBS"
+        },
+        {
+         "key": "plan_email",
+         "label": "Email:",
+         "type": "email",
+         "required": true,
+         "value": "nsa.disputes@bcbstx.com"
+        },
+        {
+         "key": "plan_phone",
+         "label": "Phone:",
+         "type": "phone",
+         "required": true,
+         "value": "(800) 451-0287"
+        },
+        {
+         "key": "plan_fax",
+         "label": "Fax:",
+         "type": "phone",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "plan_addr1",
+         "label": "Mailing Address:",
+         "type": "text",
+         "required": true,
+         "value": "PO BOX 660044"
+        },
+        {
+         "key": "plan_addr2",
+         "label": "Mailing Address Line 2:",
+         "type": "text",
+         "required": false,
+         "value": ""
+        },
+        {
+         "key": "plan_city",
+         "label": "City:",
+         "type": "text",
+         "required": true,
+         "value": "Dallas"
+        },
+        {
+         "key": "plan_state",
+         "label": "State:",
+         "type": "select",
+         "required": true,
+         "list": "State",
+         "value": "TX"
+        },
+        {
+         "key": "plan_zip",
+         "label": "ZIP Code:",
+         "type": "zip",
+         "required": true,
+         "value": "75266"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "linePage": {
+    "id": "lines",
+    "title": "Dispute Line Items",
+    "step": "Dispute Line Items · page 5"
+   },
+   "lines": [
+    {
+     "lineNo": 1,
+     "lineType": "",
+     "fields": [
+      {
+       "key": "description",
+       "label": "Enter the description of the item or service.",
+       "type": "textarea",
+       "required": true,
+       "value": "EMERGENCY ROOM SERVICE"
+      },
+      {
+       "key": "claim_number",
+       "label": "Claim Number:",
+       "type": "text",
+       "required": true,
+       "value": "DEMO70401"
+      },
+      {
+       "key": "service_date",
+       "label": "Date of the qualified IDR item or service:",
+       "type": "date",
+       "required": true,
+       "value": "Oct 9, 2026"
+      },
+      {
+       "key": "qpa",
+       "label": "Qualifying Payment Amount (QPA):",
+       "type": "money",
+       "required": true,
+       "value": "517.57"
+      },
+      {
+       "key": "location",
+       "label": "Location of Service:",
+       "type": "select",
+       "required": true,
+       "list": "State",
+       "value": "TX"
+      },
+      {
+       "key": "service_code",
+       "label": "Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "ServiceCode",
+       "value": "99284"
+      },
+      {
+       "key": "modifiers",
+       "label": "Service Code Modifier(s):",
+       "type": "combo",
+       "required": false,
+       "list": "Modifier",
+       "value": []
+      },
+      {
+       "key": "pos_code",
+       "label": "Place of Service Code:",
+       "type": "combo",
+       "required": true,
+       "list": "PosCode",
+       "value": "23"
+      },
+      {
+       "key": "cost_sharing",
+       "label": "Cost sharing amount allowed:",
+       "type": "money",
+       "required": true,
+       "value": "0.00"
+      },
+      {
+       "key": "initial_payment",
+       "label": "Initial payment amount for the item(s) and/or service(s) (if applicable):",
+       "type": "money",
+       "required": false,
+       "value": "517.57"
+      },
+      {
+       "key": "item_types",
+       "label": "Select the item(s) or service(s) under dispute.",
+       "type": "checkboxes",
+       "required": true,
+       "list": "ItemType",
+       "value": [
+        "Emergency item(s)/service(s)"
+       ]
+      },
+      {
+       "key": "qpa_docs",
+       "label": "Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).",
+       "type": "file",
+       "required": true,
+       "files": [
+        {
+         "fileId": "F000015",
+         "name": "EOB - IDR-DEMO-005.pdf",
+         "size": 20480
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "finalPage": {
+    "id": "final",
+    "title": "Preferred Certified IDR Entity & Conflict of Interest",
+    "step": "Preferred Certified IDR Entity & Conflict of Interest · page 6",
+    "sections": [
+     {
+      "title": "Preferred Certified IDR Entity Selection",
+      "fields": [
+       {
+        "key": "idr_entity",
+        "label": "IDRE legal business name:",
+        "type": "combo",
+        "required": true,
+        "list": "IdrEntity",
+        "value": "Maximus Federal Services Inc"
+       }
+      ]
+     },
+     {
+      "title": "Conflict of Interest Attestation",
+      "fields": [
+       {
+        "key": "third_party_attest",
+        "label": "Is the undersigned individual below a third-party administrator or other service provider initiating on behalf of the plan, issuer, carrier, or Health Care Provider/Health Care Facility/Provider of Air Ambulance Services?",
+        "type": "radio",
+        "required": true,
+        "list": "YesNo",
+        "value": "No"
+       },
+       {
+        "key": "coi_attest",
+        "label": "I (We), the undersigned initiating party (or representative of the initiating party), attest that to the best of my knowledge the preferred certified IDR entity does not have a disqualifying conflict of interest and that the item(s) and/or service(s) at issue are qualified IDR item(s) and/or service(s) within the scope of the Federal IDR process.",
+        "type": "check",
+        "required": true,
+        "value": true
+       }
+      ]
+     }
+    ]
+   },
+   "reviewPage": {
+    "id": "review",
+    "title": "Review & Submit",
+    "step": "Review & Submit · page 7"
+   },
+   "portalBytes": 40960
+  }
+ },
+ "fileData": {
+  "F000038": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgTm90aWNlIG9mIE9wZW4gTmVnb3RpYXRpb24gIFNlbnQgdG86IFVNUiAgT3BlbiBuZWdvdGlhdGlvbiBzdGFydCBkYXRlOiAyMDI2LTEwLTMwICAg",
+  "F000039": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgRXhwbGFuYXRpb24gb2YgQmVuZWZpdHMgLyBSZW1pdHRhbmNlIEFkdmljZSAgUGF5ZXI6IFVNUiAgU3ludGhldGljIGNsYWltIERFTU83MTEwMSAgIA==",
+  "F000028": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgTm90aWNlIG9mIE9wZW4gTmVnb3RpYXRpb24gIFNlbnQgdG86IEJDQlMgIE9wZW4gbmVnb3RpYXRpb24gc3RhcnQgZGF0ZTogMjAyNi0xMC0wOCAgIA==",
+  "F000029": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgUGF5bWVudCBkZXRlcm1pbmF0aW9uIChjb29saW5nIG9mZiBwZXJpb2QpICBTeW50aGV0aWMgZGV0ZXJtaW5hdGlvbiBmb3IgRElTUC0xMDAwMDguICAg",
+  "F000030": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgRXhwbGFuYXRpb24gb2YgQmVuZWZpdHMgLyBSZW1pdHRhbmNlIEFkdmljZSAgUGF5ZXI6IEJDQlMgIFN5bnRoZXRpYyBjbGFpbSBERU1PNzA4MDEgICA=",
+  "F000024": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgTm90aWNlIG9mIE9wZW4gTmVnb3RpYXRpb24gIFNlbnQgdG86IFVNUiAgT3BlbiBuZWdvdGlhdGlvbiBzdGFydCBkYXRlOiAyMDI2LTEwLTIyICAg",
+  "F000026": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgQWRkaXRpb25hbCBzdXBwb3J0aW5nIGRvY3VtZW50YXRpb24gIFN5bnRoZXRpYyBjbGFpbSBmb3JtIGZvciBVTVIuICAg",
+  "F000025": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgRXhwbGFuYXRpb24gb2YgQmVuZWZpdHMgLyBSZW1pdHRhbmNlIEFkdmljZSAgUGF5ZXI6IFVNUiAgU3ludGhldGljIGNsYWltIERFTU83MDcwMSAgIA==",
+  "F000020": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgTm90aWNlIG9mIE9wZW4gTmVnb3RpYXRpb24gIFNlbnQgdG86IFVIQyAgT3BlbiBuZWdvdGlhdGlvbiBzdGFydCBkYXRlOiAyMDI2LTEwLTE5ICAg",
+  "F000022": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgQWRkaXRpb25hbCBzdXBwb3J0aW5nIGRvY3VtZW50YXRpb24gIFN5bnRoZXRpYyBjbGFpbSBmb3JtIGZvciBVSEMuICAg",
+  "F000021": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgRXhwbGFuYXRpb24gb2YgQmVuZWZpdHMgLyBSZW1pdHRhbmNlIEFkdmljZSAgUGF5ZXI6IFVIQyAgU3ludGhldGljIGNsYWltIERFTU83MDYwMSAgIA==",
+  "F000017": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgTm90aWNlIG9mIE9wZW4gTmVnb3RpYXRpb24gIFNlbnQgdG86IENpZ25hICBPcGVuIG5lZ290aWF0aW9uIHN0YXJ0IGRhdGU6IDIwMjYtMTAtMjAgICA=",
+  "F000018": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgRXhwbGFuYXRpb24gb2YgQmVuZWZpdHMgLyBSZW1pdHRhbmNlIEFkdmljZSAgUGF5ZXI6IENpZ25hICBTeW50aGV0aWMgY2xhaW0gREVNTzcwNTAxICAg",
+  "F000014": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgTm90aWNlIG9mIE9wZW4gTmVnb3RpYXRpb24gIFNlbnQgdG86IEJDQlMgIE9wZW4gbmVnb3RpYXRpb24gc3RhcnQgZGF0ZTogMjAyNi0xMC0yMSAgIA==",
+  "F000015": "JVBERi0xLjQKJSBzaW11bGF0ZWQgY29uZmlybWF0aW9uIFBERgolJUVPRgogICBTWU5USEVUSUMgREVNTyBET0NVTUVOVCAtIG5vdCBhIHJlYWwgY2xhaW0gb3IgcGF0aWVudCAgRXhwbGFuYXRpb24gb2YgQmVuZWZpdHMgLyBSZW1pdHRhbmNlIEFkdmljZSAgUGF5ZXI6IEJDQlMgIFN5bnRoZXRpYyBjbGFpbSBERU1PNzA0MDEgICA="
+ }
+}

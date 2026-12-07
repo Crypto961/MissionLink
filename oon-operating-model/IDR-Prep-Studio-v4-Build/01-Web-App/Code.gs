@@ -5,6 +5,8 @@
  * IDR Gateway web form page by page (IDR Gateway Notice of IDR Initiation User Guide,
  * version 15.0, October 14, 2026). The US desk then copies every field into the portal,
  * top to bottom. Nothing in this app connects to, or sends anything to, the CMS portal.
+ * v4.2: the IDR Cockpit (a desktop co-pilot on the US desk computer) can read Ready disputes through
+ * the read-only bot bridge functions below (US Members and Admins only) and fill the portal for the person.
  *
  * We always initiate, as a health care provider or a health care facility, and the
  * location of service is always Texas. Plan-side and air ambulance paths are not built.
@@ -1422,6 +1424,144 @@ function returnDispute(id, reason, details) {
     log_(id, 'status', STATUS.returned + ': ' + text);
     return true;
   });
+}
+
+// ------------------------------------------------------------------ IDR Cockpit bot bridge (v4.2)
+// The local IDR Cockpit (a Playwright bot on the US desk computer) opens this web app in its own signed-in
+// browser and calls these functions through google.script.run, exactly as this page does. So the Users tab
+// roles apply unchanged: only US Members and Admins, and only disputes that are Ready for US desk (or Filed).
+// They only read, except markFiled (above), which the cockpit calls after the person submitted in the portal.
+// The plan follows the copy desk: the same pages, sections, shown fields, copy values and line order.
+
+const BOT_API_VERSION = 1;
+
+const BOT_CHUNK_BYTES = 4 * MB; // file bytes are sent in pieces of this size (base64)
+
+/** Who is signed in, and the lists the cockpit's Mark as filed form needs. */
+function botHello() {
+  const u = requireRole_(ROLES.admin, ROLES.us);
+  const st = getSettings_();
+  return { api: BOT_API_VERSION, app: APP_NAME, email: u.Email, name: u.Name, role: u.Role, today: todayStr_(),
+    nipMethods: options_().NipMethod || [], sessionMinutes: st.PortalSessionMinutes, warnMinutes: st.PortalWarnMinutes,
+    disputeMaxMb: st.DisputeMaxMb, status: STATUS };
+}
+
+/** The US desk queue (Ready for US desk, or another status filter), with deadlines, as the list view shows it. */
+function botQueue(filter) {
+  requireRole_(ROLES.admin, ROLES.us);
+  return listDisputes(filter || STATUS.ready);
+}
+
+/** Everything the bot fills for one dispute, in portal order. */
+function botFillPlan(id) {
+  requireRole_(ROLES.admin, ROLES.us);
+  const b = disputeBundle_(String(id || ''));
+  if (b.dispute.Status !== STATUS.ready && b.dispute.Status !== STATUS.filed) {
+    throw new Error('The bot fills disputes that are Ready for US desk (this one is ' + b.dispute.Status + ').');
+  }
+  return botPlan_(b, schema_(), todayStr_());
+}
+
+/** One piece of a dispute's portal document, base64. Only files of that dispute in a portal upload category. */
+function botFileChunk(id, fileId, offset) {
+  requireRole_(ROLES.admin, ROLES.us);
+  const d = readyOrFiled_(id);
+  const known = filesOf_(d.DisputeID).some(function (f) { return f.FileId === fileId && PORTAL_FILE_CATEGORIES.indexOf(f.Category) !== -1; });
+  if (!known) throw new Error('That file is not a portal document of ' + id + '.');
+  const bytes = DriveApp.getFileById(fileId).getBlob().getBytes();
+  const start = Math.max(0, Number(offset) || 0);
+  const end = Math.min(bytes.length, start + BOT_CHUNK_BYTES);
+  return { data: Utilities.base64Encode(bytes.slice(start, end)), offset: start, size: bytes.length, done: end >= bytes.length };
+}
+
+function readyOrFiled_(id) {
+  const rowNum = findRow_(TABS.disputes, 'DisputeID', String(id || ''));
+  if (rowNum === -1) throw new Error('Dispute not found: ' + id);
+  const d = rowAt_(TABS.disputes, rowNum);
+  if (d.Status !== STATUS.ready && d.Status !== STATUS.filed) throw new Error('Only Ready for US desk or Filed disputes (this one is ' + d.Status + ').');
+  return d;
+}
+
+/**
+ * The fill plan. Field values are the copy desk values (dates Sep 15, 2026, money 1234.50, phones (###) ###-####,
+ * fixed defaults); radios and selects also carry the option Label as an alternative text; checkboxes and multi
+ * fields are lists; tick boxes are true or false; file fields list their documents.
+ */
+function botPlan_(b, s, today) {
+  const d = b.dispute;
+  const ctx = ruleCtx_(d, today);
+  const docs = b.files.filter(function (f) { return PORTAL_FILE_CATEGORIES.indexOf(f.Category) !== -1; });
+  const byId = {};
+  const docsFor = function (category, lineNo) {
+    return docs.filter(function (f) { return f.Category === category && String(f.LineNo || '') === String(lineNo || ''); })
+      .filter(function (f) { if (byId[f.FileId + '|' + lineNo]) return false; byId[f.FileId + '|' + lineNo] = true; return true; })
+      .map(function (f) { return { fileId: f.FileId, name: f.Name, size: Number(f.Size) || 0 }; });
+  };
+  const field = function (f, rec, lineNo) {
+    if (!fieldShown_(f, rec, ctx)) return null;
+    const required = fieldRequired_(f, rec, ctx);
+    const o = { key: f.key, label: f.label, type: f.type, required: required };
+    if (f.options) o.list = f.options;
+    if (f.type === 'file') {
+      o.files = docsFor(f.category, lineNo);
+      return o.files.length || required ? o : null;
+    }
+    const raw = isFixed_(f) ? String(f.default) : rec[f.key];
+    if (f.type === 'checkboxes') o.value = String(raw || '').split(/;\s*/).map(function (x) { return x.trim(); }).filter(String);
+    else if (f.multi) o.value = splitMulti_(raw);
+    else if (f.type === 'check') o.value = yes_(raw);
+    else o.value = botText_(f, raw);
+    if ((f.type === 'radio' || f.type === 'select') && f.options && o.value) {
+      const opt = activeByList_()[f.options] ? activeByList_()[f.options].filter(function (r) { return r.Value === o.value; })[0] : null;
+      if (opt && opt.Label && opt.Label !== o.value) o.alt = opt.Label;
+    }
+    return o;
+  };
+  const page = function (p) {
+    const sections = [];
+    p.sections.forEach(function (sec) {
+      if (sec.collapsible && !sec.fields.some(function (f) { return !isPlaceholder_(String(d[f.key] == null ? '' : d[f.key])) && String(d[f.key] || '') !== ''; })) return;
+      const fields = sec.fields.map(function (f) { return field(f, d, ''); }).filter(Boolean);
+      if (fields.length) sections.push({ title: sec.title || '', fields: fields });
+    });
+    return { id: p.id, title: p.title, step: p.step, sections: sections };
+  };
+  const lineByKey = {};
+  s.line.sections.forEach(function (sec) { sec.fields.forEach(function (f) { lineByKey[f.key] = f; }); });
+  const lines = b.lines.map(function (l) {
+    const fields = [];
+    s.line.deskOrder.forEach(function (k) {
+      if (k === 'line_type') { if (l.line_type) fields.push({ key: 'line_type', label: 'Item or Service Type', type: 'radio', value: l.line_type, required: true }); return; }
+      const f = lineByKey[k] && field(lineByKey[k], l, l.LineNo);
+      if (f) fields.push(f);
+    });
+    return { lineNo: Number(l.LineNo), lineType: l.line_type || '', fields: fields };
+  });
+  const dl = b.deadline;
+  return {
+    api: BOT_API_VERSION, id: d.DisputeID, status: d.Status, kind: d.dispute_kind,
+    disputeType: optKeyOf_('DisputeType', d.dispute_type) || '', batchQualifies: yes_(d.batch_qualifies),
+    providerName: d.prov_name, planName: d.plan_name, onStartDate: d.on_start_date,
+    deadline: dl ? { band: dl.band, opens: dl.opens, initiateBy: dl.initiateBy, daysLeft: dl.daysLeft } : null,
+    notOpen: !!(dl && dl.band === 'early'),
+    portalNumber: d.PortalDisputeNumber || '', warnings: b.warnings || [],
+    pages: s.pages.map(page), linePage: { id: s.line.id, title: s.line.title, step: s.line.step }, lines: lines,
+    finalPage: page(s.final), reviewPage: { id: s.review.id, title: s.review.title, step: s.review.step },
+    portalBytes: disputeFileBytes_(b.files)
+  };
+}
+
+/** A value as the US desk copies it into the portal (same as copyValue on the copy desk). */
+function botText_(f, v) {
+  if (v === '' || v == null) return '';
+  if (f.type === 'date') {
+    const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return m ? months[Number(m[2]) - 1] + ' ' + Number(m[3]) + ', ' + m[1] : String(v); // the portal's format, as portalDate
+  }
+  if (f.type === 'money') { const n = Number(v); return isNaN(n) ? String(v) : n.toFixed(2); }
+  if (f.type === 'phone') return normPhone_(v);
+  return String(v);
 }
 
 // ------------------------------------------------------------------ learning

@@ -1,40 +1,81 @@
-# IDR HITL Cockpit
+# IDR Cockpit: the US desk co-pilot
 
-Fills the federal **Notice of IDR Initiation** form from a spreadsheet and stops before Submit.
-A person reviews the filled form in the open Chromium window and clicks Submit themselves.
+You file the Notice of IDR Initiation in the CMS portal yourself. The IDR Cockpit fills it in for
+you, page by page, from the dispute already prepared in **IDR Prep Studio**.
 
-## Run it
-```bash
-cd idr-hitl-cockpit
-pip install -r requirements.txt
-playwright install chromium
-python scripts/make_sample_cases.py     # sample_cases.xlsx + sample_docs/ (synthetic)
-streamlit run cockpit_app.py            # opens http://localhost:8501
+- **You** sign in, click **Start a Dispute**, click **Next**, **Save & Add Another**, answer pop-ups and click **Submit**.
+- **The bot** watches the portal page on screen, recognizes it, and fills that page's empty fields and
+  documents. It never clicks a button or a link, and it never changes something you typed.
+
+## Start it (Windows)
+
+1. Unzip the folder anywhere (for example your Desktop).
+2. Double-click **Start IDR Cockpit.bat**.
+   - The first time it sets itself up (a few minutes). Later it starts in seconds.
+   - If it says Python is missing, install Python 3.12 from python.org (tick **Add python.exe to PATH**), then double-click again.
+3. The cockpit opens in your browser at http://localhost:8501. Keep the black window open; closing it stops the cockpit.
+
+First time only: open **Settings** in the left sidebar, paste the **Prep Studio web app URL**
+(the address you use for Prep Studio, ending in `/exec`), click **Save settings**, then close the black window and start again.
+
+## File a dispute
+
+1. In the cockpit, click **Connect Prep Studio**. A browser window opens (the bot's own window).
+   Sign in with your work Google account the first time. You must be a **US Member** or **Admin** in Prep Studio.
+2. Click **Open the portal**. In that same window, sign in to the IDR portal, then click **Start a Dispute**.
+3. A small **IDR Cockpit** panel sits at the bottom right of the portal page. Type the Prep Studio
+   reference number (for example `IDR-261207-AB12`) and click **Start**. You can also pick it from the
+   US desk queue in the cockpit and click **Use this dispute**.
+4. The bot fills the page on screen. The panel and the cockpit say what was filled and what to check.
+   Check the page, then click **Next** yourself. Every new page is filled as it opens.
+5. **Line items:** the bot fills line 1. Check it and click **Save & Add Another**; the bot fills line 2,
+   and so on. On the last line click **Save Item & Continue**. Use **◀ Line / Line ▶** in the panel if you need another line.
+6. **Batched disputes:** after Dispute Type, answer **Yes** on the batching pop-up yourself.
+7. On **Review & Submit** the Submit button is outlined in orange. Check every section and click **Submit** yourself.
+8. In the cockpit (step 4 on the page): the portal dispute number is filled in from the confirmation page.
+   Click **Save the portal page as PDF** (or upload the PDF you saved), enter when and how you sent the
+   other party a copy of the notice, and click **Mark as filed in Prep Studio**.
+   The dispute moves to Filed in Prep Studio, and its documents are deleted from this computer.
+
+If you typed something yourself, the bot leaves it and lists it under **Check these**. Click
+**Fill this page again** to replace the page with Prep Studio's values.
+
+The portal times out after 60 minutes and saves nothing; the cockpit warns you from 40 minutes.
+
+## Try it without Prep Studio or the portal
+
+Choose **Demo on this computer** in the sidebar. A local copy of Prep Studio (6 synthetic disputes)
+and a local copy of the 7-page form open instead. Nothing leaves your PC. Steps 1 to 8 are the same.
+
+## Map the real portal (one time, with IT or the team lead)
+
+The bot finds fields by the page heading, section title and label, using Prep Studio's wording (which
+follows the CMS user guide). If a field shows **Not found: fill by hand** on the real portal:
+
+```bat
+cd path\to\idr-hitl-cockpit
+.venv\Scripts\python -m playwright codegen --user-data-dir=./browser_profile --target python -o recorded.py https://nsa-idr.cms.gov/
 ```
-In the sidebar: **Load sample_cases.xlsx** (or upload your own), choose **Mock form** to try it
-safely or **Live portal**, pick a case, check the inspector, then **Launch bot**. Sign in and do MFA
-in the browser when asked (the bot waits up to 5 minutes). When the log says
-*paused_for_human*, review the form, click Submit in the browser, then enter the DISP number in
-the cockpit and click **Mark Completed and save**.
 
-## Map the real portal selectors
-```bash
-playwright codegen --user-data-dir=./browser_profile --target python -o recorded.py https://nsa-idr.cms.gov/
-```
-Sign in, open the Notice of IDR Initiation form, and click into each field once (Health Plan Type,
-NPI, Claim Number, Service Code, QPA, the file upload, each Continue button). **Do not click Submit
-while recording.** Copy each recorded selector (`get_by_label("Claim Number")` becomes
-`internal:label="Claim Number"` or a CSS selector) to the top of the matching list in
-`portal_selectors.py`, keep the old entries as fallbacks, and run `pytest`.
+Close the cockpit first (both use the same browser profile). Sign in, click **Start a Dispute**, and
+click into each field that was not found. **Do not click Submit while recording.** Then in
+`portal_selectors.py`, add the recorded selector under `FIELD_OVERRIDES` with the Prep Studio field
+key (for example `"claim_number": ("#claimNumber",)`), or the portal's wording under `LABEL_ALIASES`.
 
-## Tests
+## Prep Studio side
+
+The cockpit needs **Prep Studio v4.2** (the "IDR Cockpit bot bridge" functions in Code.gs). See the
+Prep Studio README, section *IDR Cockpit (bot bridge)*.
+
+## For developers
+
 ```bash
-pytest                    # headed; needs a display
-IDR_HEADLESS=1 pytest     # no display (CI, containers)
-pytest -m "not browser"   # skip the Playwright tests
+pip install -r requirements.txt && python -m playwright install chromium
+pytest                      # headed (needs a display)
+IDR_HEADLESS=1 pytest       # no display
+node tools/prep_studio_sim.js   # regenerate demo data by running Prep Studio's own Code.gs
 ```
 
-## Settings (environment variables)
-`IDR_PORTAL_URL`, `IDR_ALLOWED_HOSTS`, `IDR_SLOW_MO_MS`, `IDR_LOGIN_TIMEOUT_MS`,
-`IDR_BROWSER_PROFILE`, `IDR_CHROMIUM_EXECUTABLE` (use a specific Chromium build), `IDR_HEADLESS`
-(tests only). See `config.py`.
+Settings (environment variable or `cockpit_settings.json`): `IDR_PREP_STUDIO_URL`, `IDR_PORTAL_URL`,
+`IDR_ALLOWED_HOSTS`, `IDR_SLOW_MO_MS`, `IDR_LOGIN_TIMEOUT_MS`, `IDR_BROWSER_CHANNEL` (auto, chrome,
+msedge, chromium), `IDR_BROWSER_PROFILE`, `IDR_CHROMIUM_EXECUTABLE`, `IDR_HEADLESS` (tests only).

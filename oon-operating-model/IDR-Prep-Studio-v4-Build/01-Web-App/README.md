@@ -300,6 +300,34 @@ The rules refer to their Keys. For example, HealthPlanType `fehb` asks for the e
 10. **Deploy → New deployment → Web app**. Set **Execute as: Me** and **Who has access: Anyone within your organization**.
 11. Share the web app URL with the team.
 
+## IDR Cockpit (bot bridge, v4.2)
+
+The IDR Cockpit is a desktop co-pilot for the US desk. The US Member drives the portal (sign in,
+Start a Dispute, Next, Submit); the cockpit fills each portal page from this app's data, in the
+same order and format as the copy desk. Nothing in Prep Studio connects to the portal: the cockpit
+opens this web app in its own browser window, signed in with the US Member's Google account, and
+calls these server functions with `google.script.run`, like this page does:
+
+| Function | Role | What it does |
+| --- | --- | --- |
+| `botHello()` | US Member, Admin | Who is signed in, the NipMethod list, session minutes |
+| `botQueue(filter)` | US Member, Admin | The US desk list (default Ready for US desk), with deadlines |
+| `botFillPlan(id)` | US Member, Admin | The dispute as a fill plan: the copy desk pages, sections, shown fields and copy values; every line in copy order; the documents per field |
+| `botFileChunk(id, fileId, offset)` | US Member, Admin | A 4 MB piece of a portal document of that dispute (only the five portal upload categories) |
+| `markFiled(...)` | US Member, Admin | Unchanged: the cockpit calls it after the person submitted, with the DISP number, the Notice PDF and the notice date and method |
+
+- Only disputes that are Ready for US desk (or Filed) are returned. LB Members are refused.
+- Values are the copy desk values: dates `Sep 15, 2026`, amounts `154.00`, phones `(817) 566-1232`,
+  fixed defaults (Location of Service TX), modifiers as a list. Radios and selects also carry the
+  option's Label as an alternative text.
+- The plan says when a dispute is not open yet; the cockpit fills nothing then.
+- `BOT_API_VERSION` (1) must match the cockpit's `PREP_STUDIO_API`.
+
+### Upgrade to v4.2
+
+1. Replace `Code.gs`. No new tab, no new permission, no setup run needed.
+2. **Deploy → Manage deployments → Edit → New version.** Keep the same web app URL: US Members paste it in the cockpit's Settings once.
+
 ## Upgrade from v4
 
 1. Replace `Code.gs` and `Index.html` (and `DemoData.gs` if you use it).

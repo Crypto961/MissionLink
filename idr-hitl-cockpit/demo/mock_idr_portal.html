@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DEMO Federal IDR portal - Notice of IDR Initiation (local test copy)</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; color: #1b1b1b; background: #f0f0f0; }
+  header { background: #112e51; color: #fff; padding: 12px 24px; }
+  .demo { background: #fef3c7; border-bottom: 1px solid #f59e0b; padding: 6px 24px; font-size: 13px; }
+  main { max-width: 900px; margin: 20px auto; background: #fff; padding: 24px 32px; border: 1px solid #ccc; }
+  fieldset { border: 1px solid #d6d7d9; margin: 0 0 16px; padding: 12px 16px; }
+  fieldset.q { border: 0; padding: 0; margin: 14px 0; }
+  legend { font-weight: 700; padding: 0 4px; }
+  .f { margin: 10px 0; }
+  .f label { display: block; font-weight: 600; margin-bottom: 4px; }
+  input[type=text], select, textarea { width: 100%; box-sizing: border-box; padding: 6px; font-size: 14px; }
+  .opt { display: block; margin: 4px 0; font-weight: 400; }
+  .opt small { display: block; margin-left: 24px; color: #555; }
+  .err { color: #b50909; font-weight: 600; min-height: 1em; }
+  .nav { display: flex; gap: 10px; margin-top: 16px; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
+  .modal > div { background: #fff; padding: 24px; max-width: 460px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; } td, th { border: 1px solid #ccc; padding: 4px 6px; text-align: left; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header><b>Federal Independent Dispute Resolution</b></header>
+<div class="demo">Local test copy for the IDR Cockpit demo. Not a government website. Nothing is sent anywhere.</div>
+<main id="main">
+  <section id="home" data-page="home">
+    <h1>Disputes</h1>
+    <p>Start a new Notice of IDR Initiation.</p>
+    <button type="button" id="start-dispute">Start a Dispute</button>
+  </section>
+  <form id="idr-form" novalidate hidden></form>
+  <section id="confirmation" hidden>
+    <h1>Dispute submitted</h1>
+    <p>Your dispute reference number is <strong data-testid="dispute-number" id="dispute-number"></strong>.</p>
+    <button type="button" onclick="window.print()">Save as PDF</button>
+  </section>
+</main>
+<div class="modal" id="batch-modal" hidden><div role="dialog" aria-label="Batching">
+  <p><b>Do your disputes qualify for the batching process?</b></p>
+  <button type="button" id="batch-yes">Yes</button> <button type="button" id="batch-no">No</button>
+</div></div>
+
+<script>
+(function () {
+  var STATES = [['TX', 'Texas'], ['UT', 'Utah'], ['OK', 'Oklahoma'], ['CA', 'California'], ['FL', 'Florida'], ['IL', 'Illinois'],
+    ['GA', 'Georgia'], ['MN', 'Minnesota'], ['NY', 'New York'], ['PA', 'Pennsylvania'], ['OH', 'Ohio'], ['KY', 'Kentucky'], ['AZ', 'Arizona'],
+    ['CT', 'Connecticut'], ['WI', 'Wisconsin'], ['MO', 'Missouri'], ['TN', 'Tennessee'], ['NE', 'Nebraska'], ['IN', 'Indiana'], ['LA', 'Louisiana']];
+  var PLAN_TYPES = ['Individual health insurance issuer', 'Fully-insured ERISA group health plan', 'Federal Employees Health Benefits (FEHB) carrier',
+    'Either partially or fully self-insured ERISA group health plan', 'Church plan', 'Non-federal governmental plan (e.g., state or local government plan)',
+    'No Plan/Issuer Response'];
+  var IDRES = ['Maximus Federal Services Inc', 'Capitol Bridge LLC', 'Federal Hearings and Appeals Services, LLC', 'C2C Innovative Solutions, Inc.'];
+  var EXT_APPROVAL = 'I received an extension approval from the Federal IDR mailbox and will upload evidence of this extension in the Supporting Documentation section of this web form.';
+  var EXT_COOLING = 'The item(s) or service(s) under dispute was subject to the cooling off period.';
+  var ITEMS = ['Emergency item(s)/service(s)', 'Post-stabilization service(s)', 'Professional service(s)', 'Hospital-based service(s)',
+    'Item(s)/service(s) furnished by a nonparticipating provider at a participating health care facility', 'Other: Provide description'];
+  var YN = ['Yes', 'No'];
+
+  // Field spec: [name, kind, label, options, extra]. kind: text textarea select radio checks check file. extra: { req, show, note }.
+  function contact(p) {
+    return [[p + 'email', 'text', 'Email:', null, { req: 1 }], [p + 'phone', 'text', 'Phone:', null, { req: 1 }], [p + 'fax', 'text', 'Fax:'],
+      [p + 'addr1', 'text', 'Mailing Address:', null, { req: 1 }], [p + 'addr2', 'text', 'Mailing Address Line 2:'],
+      [p + 'city', 'text', 'City:', null, { req: 1 }], [p + 'state', 'select', 'State:', 'states', { req: 1 }], [p + 'zip', 'text', 'ZIP Code:', null, { req: 1 }]];
+  }
+  function poc(p, first) {
+    return [[p + 'name', 'text', first ? 'Primary Contact Name:' : 'Secondary Contact Name:'], [p + 'email', 'text', 'Email:'], [p + 'phone', 'text', 'Phone:'],
+      [p + 'addr1', 'text', 'Mailing Address:'], [p + 'addr2', 'text', 'Mailing Address Line 2:'], [p + 'city', 'text', 'City:'],
+      [p + 'state', 'select', 'State:', 'states'], [p + 'zip', 'text', 'ZIP Code:']];
+  }
+  var PAGES = [
+    { id: 'qual', title: 'Introduction & Qualification Questions', sections: [{ title: '', fields: [
+      ['prior', 'radio', 'Was the service in question provided prior to 1/1/2022?', YN, { req: 1 }],
+      ['acting', 'radio', 'I am (or I am acting on behalf of) a:', ['Health care provider', 'Health care facility'], { req: 1 }],
+      ['tin', 'text', 'Tax ID:'], ['npi', 'text', 'National Provider Identifier (NPI):'],
+      ['plantype', 'select', 'Health Plan Type:', PLAN_TYPES, { req: 1 }],
+      ['fehb', 'text', 'Enrollment Code:', null, { show: function (v) { return /FEHB/.test(v.plantype || ''); } }],
+      ['onstart', 'text', 'When did the open negotiation period start?', null, { req: 1, note: 'Example: Sep 15, 2026' }],
+      ['onevidence', 'file', 'Upload evidence of the open negotiation period start date (for example, the notice or notices of open negotiation sent to the non-initiating party).', null, { req: 1 }],
+      ['extreason', 'radio', 'Extension justification reason:', [EXT_APPROVAL, EXT_COOLING], { note: 'Only when the open negotiation period started more than 34 business days ago.' }],
+      ['extfile', 'file', 'Upload a copy of the extension approval received from the Federal IDR Questions mailbox.', null, { show: function (v) { return v.extreason === EXT_APPROVAL; } }],
+      ['coolref', 'text', 'Dispute Reference Number:', null, { show: function (v) { return v.extreason === EXT_COOLING; } }],
+      ['coolfile', 'file', 'Upload a copy of the payment determination(s) that initiated the cooling off period (all of them if cooling off periods overlap).', null, { show: function (v) { return v.extreason === EXT_COOLING; } }],
+      ['consent', 'radio', 'Did the health care provider or health care facility get consent from the participant, beneficiary, or enrollee to waive surprise billing protections for these items or services?', YN, { req: 1 }]
+    ] }] },
+    { id: 'dtype', title: 'Dispute Type', sections: [{ title: '', fields: [
+      ['dtype', 'radio', 'What are you disputing today?', [['A single dispute', 'I’m disputing either (a) one service code that represents one item or service, or (b) one service code that represents multiple items or services (a bundled payment arrangement).'],
+        ['A batched dispute', 'I’m disputing multiple items or services related to the treatment of a similar condition.']], { req: 1 }],
+      ['bundled', 'radio', 'Are you disputing a bundled payment arrangement (multiple items or services billed or reimbursed under one service code)?', YN, { show: function (v) { return v.dtype === 'A single dispute'; } }]
+    ] }] },
+    { id: 'init', title: 'Initiating Party Contact Information', sections: [
+      { title: 'Name and Address Information', fields: [['provname', 'text', 'Health care provider name:', null, { req: 1 }],
+        ['provgroup', 'text', 'Hospital, Health Care Facility or Group Name:', null, { req: 1 }]].concat(contact('prov_')) },
+      { title: 'Primary point of contact if different from above:', fields: poc('prov_p1_', true) },
+      { title: 'Secondary point of contact: (optional)', fields: poc('prov_p2_', false) }] },
+    { id: 'noninit', title: 'Non-Initiating Party Contact Information', sections: [
+      { title: 'Insurance provider type', fields: [['planrole', 'radio', 'Select one of the insurance provider types below:',
+        ['Group health plan', 'Individual health insurance issuer', 'Federal Employee Health Benefits (FEHB) carrier'], { req: 1 }]] },
+      { title: 'Name and Address Information', fields: [['planname', 'text', 'Health Insurance Plan or Company:', null, { req: 1 }]].concat(contact('plan_')) },
+      { title: 'Primary point of contact if different from above:', fields: poc('plan_p1_', true) },
+      { title: 'Secondary point of contact: (optional)', fields: poc('plan_p2_', false) }] },
+    { id: 'lines', title: 'Dispute Line Items', lineForm: true, sections: [
+      { title: 'New Line Item', fields: [['description', 'textarea', 'Enter the description of the item or service.', null, { req: 1 }],
+        ['claim', 'text', 'Claim Number:', null, { req: 1 }],
+        ['dos', 'text', 'Date of the qualified IDR item or service:', null, { req: 1 }],
+        ['qpa', 'text', 'Qualifying Payment Amount (QPA):', null, { req: 1 }],
+        ['cost', 'text', 'Cost sharing amount allowed:', null, { req: 1 }],
+        ['initial', 'text', 'Initial payment amount for the item(s) and/or service(s) (if applicable):']] },
+      { title: 'Item(s) or service(s) under dispute', fields: [['items', 'checks', 'Select the item(s) or service(s) under dispute.', ITEMS, { req: 1 }],
+        ['otherdesc', 'text', 'Other: Provide description', null, { show: function (v) { return (v.items || []).indexOf('Other: Provide description') !== -1; } }]] },
+      { title: 'Service codes', fields: [['code', 'text', 'Service Code:', null, { req: 1 }], ['mods', 'text', 'Service Code Modifier(s):'],
+        ['pos', 'text', 'Place of Service Code:', null, { req: 1 }], ['location', 'select', 'Location of Service:', 'states', { req: 1 }]] },
+      { title: 'Documentation', fields: [['qpadocs', 'file', 'Upload documentation of the claim and QPA (for example, the initial payment or notice of denial of payment, remittance form and explanation of benefits, explanation of payments).', null, { req: 1 }]] }] },
+    { id: 'final', title: 'Preferred Certified IDR Entity & Conflict of Interest', sections: [
+      { title: 'Preferred Certified IDR Entity Selection', fields: [['idre', 'select', 'IDRE legal business name:', IDRES, { req: 1 }]] },
+      { title: 'Conflict of Interest Attestation', fields: [['thirdparty', 'radio', 'Is the undersigned individual below a third-party administrator or other service provider initiating on behalf of the plan, issuer, carrier, or Health Care Provider/Health Care Facility/Provider of Air Ambulance Services?', YN, { req: 1 }],
+        ['coi', 'check', 'I (We), the undersigned initiating party (or representative of the initiating party), attest that to the best of my knowledge the preferred certified IDR entity does not have a disqualifying conflict of interest and that the item(s) and/or service(s) at issue are qualified IDR item(s) and/or service(s) within the scope of the Federal IDR process.', null, { req: 1 }]] },
+      { title: 'Additional Supporting Documentation', fields: [['additional', 'file', 'Upload any additional supporting documentation that is relevant to the dispute.']] }] },
+    { id: 'review', title: 'Review & Submit', sections: [] }
+  ];
+
+  var form = document.getElementById('idr-form');
+  var P = window.__portal = { page: null, values: {}, lines: [], submitCount: 0, nextClicks: 0, batchAnswer: null };
+  var uid = 0;
+  function el(tag, attrs, html) { var e = document.createElement(tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function opts(o) { return o === 'states' ? STATES : o.map(function (x) { return Array.isArray(x) ? x : [x, x]; }); }
+
+  function fieldEl(f) {
+    var name = f[0], kind = f[1], label = f[2], extra = f[4] || {};
+    var star = extra.req ? '*' : '';
+    var id = 'fld' + (++uid);
+    var wrap;
+    if (kind === 'radio' || kind === 'checks') {
+      wrap = el('fieldset', { 'class': 'q', role: kind === 'radio' ? 'radiogroup' : 'group', 'data-name': name });
+      wrap.appendChild(el('legend', {}, star + esc(label)));
+      opts(f[3]).forEach(function (o) {
+        var l = el('label', { 'class': 'opt' });
+        var inp = el('input', { type: kind === 'radio' ? 'radio' : 'checkbox', name: name + (kind === 'radio' ? uid : ''), value: o[0] });
+        l.appendChild(inp);
+        l.appendChild(document.createTextNode(' ' + o[0]));
+        if (o[1] !== o[0]) l.appendChild(el('small', {}, esc(o[1])));
+        wrap.appendChild(l);
+      });
+    } else {
+      wrap = el('div', { 'class': 'f', 'data-name': name });
+      var lab = el('label', { 'for': id }, star + esc(label));
+      wrap.appendChild(lab);
+      var inp;
+      if (kind === 'textarea') inp = el('textarea', { id: id, rows: 2 });
+      else if (kind === 'select') {
+        inp = el('select', { id: id });
+        inp.appendChild(el('option', { value: '' }, '--Select--'));
+        opts(f[3]).forEach(function (o) { inp.appendChild(el('option', { value: o[0] }, esc(o[1]))); });
+      } else if (kind === 'file') inp = el('input', { id: id, type: 'file', multiple: '' });
+      else if (kind === 'check') { lab.textContent = ''; inp = el('input', { id: id, type: 'checkbox' }); lab.appendChild(inp); lab.appendChild(document.createTextNode(' ' + star + label)); }
+      else inp = el('input', { id: id, type: 'text' });
+      if (kind !== 'check') wrap.appendChild(inp);
+      if (extra.note) wrap.appendChild(el('small', {}, esc(extra.note)));
+    }
+    if (extra.show) wrap.setAttribute('data-cond', '1');
+    wrap.__spec = f;
+    return wrap;
+  }
+  function valueOf(wrap) {
+    var f = wrap.__spec, kind = f[1];
+    if (kind === 'radio') { var c = wrap.querySelector('input:checked'); return c ? c.value : ''; }
+    if (kind === 'checks') return Array.prototype.map.call(wrap.querySelectorAll('input:checked'), function (i) { return i.value; });
+    var inp = wrap.querySelector('input, select, textarea');
+    if (kind === 'file') return Array.prototype.map.call(inp.files, function (x) { return x.name; });
+    if (kind === 'check') return inp.checked;
+    return inp.value;
+  }
+  function pageValues(sec) {
+    var v = {};
+    sec.querySelectorAll('[data-name]').forEach(function (w) { if (!w.closest('[hidden]')) v[w.getAttribute('data-name')] = valueOf(w); });
+    return v;
+  }
+  function applyConditions(sec) {
+    var v = {};
+    sec.querySelectorAll('[data-name]').forEach(function (w) { v[w.getAttribute('data-name')] = valueOf(w); });
+    sec.querySelectorAll('[data-cond]').forEach(function (w) { w.hidden = !w.__spec[4].show(v); });
+  }
+  function missing(sec) {
+    var out = [];
+    sec.querySelectorAll('[data-name]').forEach(function (w) {
+      var f = w.__spec; if (w.hidden || !(f[4] || {}).req) return;
+      var v = valueOf(w);
+      if (v === '' || v === false || (Array.isArray(v) && !v.length)) out.push(f[2]);
+    });
+    return out;
+  }
+  function clearForm(sec) {
+    sec.querySelectorAll('input[type=text], textarea').forEach(function (i) { i.value = ''; });
+    sec.querySelectorAll('select').forEach(function (s) { s.selectedIndex = 0; });
+    sec.querySelectorAll('input[type=checkbox], input[type=radio]').forEach(function (i) { i.checked = false; });
+    sec.querySelectorAll('input[type=file]').forEach(function (i) { i.value = ''; });
+    applyConditions(sec);
+  }
+
+  var sections = PAGES.map(function (p, i) {
+    var sec = el('section', { 'data-page': p.id, hidden: '' });
+    sec.appendChild(el('h2', {}, esc(p.title)));
+    p.sections.forEach(function (s) {
+      var box = s.title ? el('fieldset', { 'class': 'sec' }) : el('div', { 'class': 'sec' });
+      if (s.title) box.appendChild(el('legend', {}, esc(s.title)));
+      s.fields.forEach(function (f) { box.appendChild(fieldEl(f)); });
+      sec.appendChild(box);
+    });
+    if (p.lineForm) {
+      var lt = fieldEl(['linetype', 'radio', 'Item or Service Type', ['Bundled Item or Service', 'Component Item or Service']]);
+      lt.setAttribute('data-bundled', '1');
+      sec.querySelector('[data-name=claim]').after(lt);
+      sec.appendChild(el('h3', {}, 'Line items added'));
+      sec.appendChild(el('table', { id: 'line-table' }, '<thead><tr><th>#</th><th>Claim Number</th><th>Service Code</th><th>QPA</th></tr></thead><tbody></tbody>'));
+    }
+    if (p.id === 'review') sec.appendChild(el('div', { id: 'summary' }));
+    sec.appendChild(el('p', { 'class': 'err', role: 'alert' }));
+    var nav = el('div', { 'class': 'nav' });
+    if (i > 0) nav.appendChild(el('button', { type: 'button', 'data-nav': 'back' }, 'Back'));
+    if (p.lineForm) {
+      nav.appendChild(el('button', { type: 'button', 'data-nav': 'add' }, 'Save &amp; Add Another'));
+      nav.appendChild(el('button', { type: 'button', 'data-nav': 'save' }, 'Save Item &amp; Continue'));
+    } else if (p.id === 'review') {
+      nav.appendChild(el('button', { type: 'submit', id: 'submit-dispute' }, 'Submit'));
+    } else nav.appendChild(el('button', { type: 'button', 'data-nav': 'next' }, 'Next'));
+    sec.appendChild(nav);
+    form.appendChild(sec);
+    sec.addEventListener('change', function () { applyConditions(sec); });
+    sec.addEventListener('input', function () { applyConditions(sec); });
+    applyConditions(sec);
+    return sec;
+  });
+
+  function show(i) {
+    sections.forEach(function (s, j) { s.hidden = j !== i; });
+    P.page = PAGES[i].id;
+    if (PAGES[i].lineForm) sections[i].querySelector('[data-bundled]').hidden = !(P.values.dtype && P.values.dtype.bundled === 'Yes');
+    if (PAGES[i].id === 'review') renderSummary();
+    window.scrollTo(0, 0);
+  }
+  function current() { return sections.findIndex(function (s) { return !s.hidden; }); }
+  function error(sec, msg) { sec.querySelector('.err').textContent = msg; }
+  function renderSummary() {
+    var h = '';
+    PAGES.forEach(function (p) {
+      if (!P.values[p.id]) return;
+      h += '<h3>' + esc(p.title) + '</h3><table>' + Object.keys(P.values[p.id]).map(function (k) { return '<tr><td>' + esc(k) + '</td><td>' + esc(P.values[p.id][k]) + '</td></tr>'; }).join('') + '</table>';
+    });
+    h += '<h3>Summary of Qualified Items and/or Services</h3><table>' + P.lines.map(function (l, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.claim) + '</td><td>' + esc(l.code) + '</td><td>' + esc(l.qpa) + '</td></tr>'; }).join('') + '</table>';
+    document.getElementById('summary').innerHTML = h;
+  }
+
+  document.getElementById('start-dispute').addEventListener('click', function () {
+    document.getElementById('home').hidden = true; form.hidden = false; show(0);
+  });
+  var modal = document.getElementById('batch-modal');
+  document.getElementById('batch-yes').addEventListener('click', function () { modal.hidden = true; P.batchAnswer = 'Yes'; show(current() + 1); });
+  document.getElementById('batch-no').addEventListener('click', function () { modal.hidden = true; P.batchAnswer = 'No'; });
+
+  form.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-nav]');
+    if (!b) return;
+    var i = current(), sec = sections[i], page = PAGES[i];
+    if (b.dataset.nav === 'back') { show(Math.max(0, i - 1)); return; }
+    var gaps = missing(sec);
+    if (page.lineForm && b.dataset.nav === 'save' && !gaps.length && isBlankLine(sec) && P.lines.length) { show(i + 1); return; }
+    if (gaps.length) { error(sec, 'Complete the required fields: ' + gaps.map(function (g) { return g.replace(/:$/, ''); }).join('; ')); return; }
+    error(sec, '');
+    P.nextClicks++;
+    if (page.lineForm) {
+      var v = pageValues(sec);
+      P.lines.push(v);
+      var tr = el('tr', {}, '<td>' + P.lines.length + '</td><td>' + esc(v.claim) + '</td><td>' + esc(v.code) + '</td><td>' + esc(v.qpa) + '</td>');
+      sec.querySelector('#line-table tbody').appendChild(tr);
+      clearForm(sec);
+      if (b.dataset.nav === 'save') show(i + 1);
+      return;
+    }
+    P.values[page.id] = pageValues(sec);
+    if (page.id === 'dtype' && P.values.dtype.dtype === 'A batched dispute') { modal.hidden = false; return; }
+    show(i + 1);
+  });
+  function isBlankLine(sec) { var v = pageValues(sec); return !v.claim && !v.description; }
+  // Any submission (button, Enter key, requestSubmit) is counted. Tests assert the bot never causes one.
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    P.submitCount++;
+    form.hidden = true;
+    var conf = document.getElementById('confirmation');
+    conf.hidden = false;
+    document.getElementById('dispute-number').textContent = 'DISP-' + (7000000 + P.lines.length * 1000 + (P.values.qual ? P.values.qual.npi.length : 0));
+  });
+})();
+</script>
+</body>
+</html>

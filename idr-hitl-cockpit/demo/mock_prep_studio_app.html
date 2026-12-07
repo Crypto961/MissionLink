@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IDR Prep Studio demo app</title>
+<script src="prep_studio_demo.js"></script>
+<style>
+  body { font-family: Inter, 'Segoe UI', Arial, sans-serif; background: #F8FAFC; color: #003B5C; margin: 0; padding: 20px; font-size: 14px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #475569; margin: 0 0 16px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; border: 1px solid #DCE3EA; border-radius: 8px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #DCE3EA; }
+  th { font-size: 12px; text-transform: uppercase; color: #475569; }
+  .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .b-ready { background: #E3F5FC; color: #00658B; } .b-filed { background: #E3F8F0; color: #047857; }
+</style>
+</head>
+<body>
+<h1>US desk queue (demo)</h1>
+<p class="sub">Signed in as <b id="who"></b>. The IDR Cockpit reads these disputes through the same functions as the real Prep Studio.</p>
+<table><thead><tr><th>Dispute</th><th>Status</th><th>Payer</th><th>Kind</th><th>Lines</th><th>Initiate by</th><th>Portal number</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<script>
+(function () {
+  var DEMO = window.PREP_STUDIO_DEMO;
+  var KEY = 'idr-cockpit-demo-filed';
+  var CHUNK = 4 * 1024 * 1024;
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* demo only */ } }
+  var filed = load();
+  window.__demoFiled = filed;
+  window.__markFiledCalls = [];
+
+  function statusOf(id) { return filed[id] ? 'Filed' : DEMO.plans[id].status; }
+  function queue(filter) {
+    filter = filter || 'Ready for US desk';
+    return DEMO.queue.map(function (q) {
+      var r = JSON.parse(JSON.stringify(q));
+      r.status = statusOf(q.id);
+      if (filed[q.id]) r.portalNumber = filed[q.id].number;
+      return r;
+    }).filter(function (r) { return filter === 'All' || r.status === filter; });
+  }
+  // The same checks as markFiled in Code.gs.
+  function markFiled(id, number, pdf, notice) {
+    number = String(number || '').trim().toUpperCase();
+    if (!/^DISP-\d+$/.test(number)) throw new Error('Enter the dispute number the portal gave you, like DISP-1234567.');
+    if (!pdf || !pdf.data) throw new Error('Attach the Notice of IDR Initiation PDF (Save as PDF on the portal’s confirmation page).');
+    notice = notice || {};
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(notice.date || '') || notice.date > new Date().toISOString().slice(0, 10)) throw new Error('Enter the date the non-initiating party was sent a copy of the Notice of IDR Initiation (not in the future).');
+    if (DEMO.hello.nipMethods.indexOf(notice.method) === -1) throw new Error('Pick how the notice was sent: ' + DEMO.hello.nipMethods.join(', ') + '.');
+    if (statusOf(id) !== 'Ready for US desk') throw new Error('Only disputes that are Ready for US desk can be filed or returned (this one is ' + statusOf(id) + ').');
+    if (DEMO.plans[id].notOpen) throw new Error('The filing window is not open yet.');
+    filed[id] = { number: number, pdfName: pdf.name, pdfBytes: atob(pdf.data).length, date: notice.date, method: notice.method };
+    save(filed);
+    window.__markFiledCalls.push(id);
+    render();
+    return { dispute: { DisputeID: id, Status: 'Filed', PortalDisputeNumber: number } };
+  }
+  var server = {
+    botHello: function () { return DEMO.hello; },
+    botQueue: queue,
+    botFillPlan: function (id) {
+      var p = DEMO.plans[id];
+      if (!p) throw new Error('Dispute not found: ' + id);
+      p = JSON.parse(JSON.stringify(p));
+      p.status = statusOf(id);
+      if (p.status !== 'Ready for US desk' && p.status !== 'Filed') throw new Error('The bot fills disputes that are Ready for US desk (this one is ' + p.status + ').');
+      if (filed[id]) p.portalNumber = filed[id].number;
+      return p;
+    },
+    botFileChunk: function (id, fileId, offset) {
+      var b64 = DEMO.fileData[fileId];
+      if (!b64 || !DEMO.plans[id]) throw new Error('That file is not a portal document of ' + id + '.');
+      var bin = atob(b64), start = Math.max(0, Number(offset) || 0), end = Math.min(bin.length, start + CHUNK);
+      return { data: btoa(bin.slice(start, end)), offset: start, size: bin.length, done: end >= bin.length };
+    },
+    markFiled: markFiled
+  };
+  // google.script.run stand-in: runner.withSuccessHandler(f).withFailureHandler(g).fn(args), async like the real one.
+  function runner(ok, fail) {
+    return new Proxy({}, { get: function (t, name) {
+      if (name === 'withSuccessHandler') return function (f) { return runner(f, fail); };
+      if (name === 'withFailureHandler') return function (g) { return runner(ok, g); };
+      return function () {
+        var args = Array.prototype.slice.call(arguments);
+        setTimeout(function () {
+          if (!server[name]) { if (fail) fail(new Error('Script function not found: ' + name)); return; }
+          var out;
+          try { out = JSON.parse(JSON.stringify(server[name].apply(null, args))); }
+          catch (e) { if (fail) fail({ message: e.message }); return; }
+          if (ok) ok(out);
+        }, 20);
+      };
+    } });
+  }
+  window.google = { script: { run: runner(null, null) } };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function render() {
+    document.getElementById('who').textContent = DEMO.hello.email + ' (' + DEMO.hello.role + ')';
+    document.getElementById('rows').innerHTML = queue('All').map(function (r) {
+      return '<tr><td>' + esc(r.id) + '</td><td><span class="badge ' + (r.status === 'Filed' ? 'b-filed' : 'b-ready') + '">' + esc(r.status) +
+        '</span></td><td>' + esc(r.plan) + '</td><td>' + esc(r.kind) + '</td><td>' + esc(r.lines) + '</td><td>' + esc(r.initiateBy) +
+        '</td><td>' + esc(r.portalNumber) + '</td></tr>';
+    }).join('');
+  }
+  render();
+})();
+</script>
+</body>
+</html>

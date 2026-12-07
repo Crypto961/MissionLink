@@ -1,54 +1,67 @@
-# IDR HITL Cockpit
+# IDR Cockpit (US desk co-pilot)
 
-Human-in-the-loop RPA for the federal IDR "Notice of IDR Initiation" web form. A Streamlit cockpit
-drives a headed Playwright Chromium that fills the form, attaches documents and stops. A person
-reviews and clicks Submit.
+Human-in-the-loop RPA for the federal IDR "Notice of IDR Initiation" web form. The person drives the
+portal (sign in, Start a Dispute, Next, Save & Add Another, pop-ups, Submit). After they enter a Prep
+Studio reference number in the panel on the portal page, the bot recognizes each page on screen and
+fills its empty fields from IDR Prep Studio. It never clicks a button or a link.
 
 ## Stack
-- Python 3.11+, Playwright (sync API, Chromium), Streamlit, pandas + openpyxl, Pydantic v2, pytest.
-- No database. The case queue is an `.xlsx` or `.csv` file.
+- Python 3.11+, Playwright sync API (Chrome or Chromium, persistent profile), Streamlit, Pydantic v2, pytest.
+- Data source: IDR Prep Studio (Google Apps Script web app, v4.2+), read through `google.script.run` in
+  the bot's own signed-in tab. No database, no API keys. Node is only needed to regenerate demo data.
 
 ## Commands
-- Install: `pip install -r requirements.txt && playwright install chromium`
-- Sample queue: `python scripts/make_sample_cases.py` (writes `sample_cases.xlsx` and `sample_docs/`)
-- Cockpit: `streamlit run cockpit_app.py`
-- Tests: `pytest` (`-m "not browser"` skips the Playwright tests)
-- Tests with no display (CI, containers): `IDR_HEADLESS=1 pytest`
-- Map real selectors: `playwright codegen --user-data-dir=./browser_profile <portal url>`
+- Windows users: double-click `Start IDR Cockpit.bat` (sets up `.venv` on first run, then starts).
+- Install by hand: `pip install -r requirements.txt && python -m playwright install chromium`
+- Cockpit: `streamlit run cockpit_app.py` (sidebar: Live or Demo mode)
+- Tests: `pytest` (headed) · `IDR_HEADLESS=1 pytest` (no display) · `pytest -m "not browser"`
+- In a container without Playwright's browser build: `IDR_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`
+- Regenerate demo data from the real Prep Studio code: `node tools/prep_studio_sim.js`
+- Map real portal selectors: `python -m playwright codegen --user-data-dir=./browser_profile <portal url>`
 
 ## Layout
-- `config.py`: every URL, timeout, path and env override. No literals for these anywhere else.
-- `models.py`: `IDRCase` (Pydantic) and the column mapping. All case validation lives here.
-- `case_queue.py`: load and save the queue (`.xlsx` / `.csv`). Keeps unknown columns.
-- `portal_selectors.py`: every DOM selector, as ordered fallback lists. Named so it does not
-  shadow the stdlib `selectors` module (asyncio and subprocess import it).
-- `bot_engine.py`: `IDRBot` (fills one case) and `BotWorker` (thread that owns Playwright).
-- `cockpit_app.py`: Streamlit UI only. No Playwright calls, no validation rules.
-- `tests/mock_idr_portal.html`: local multi-section copy of the form. Tests never hit a live portal.
+- `config.py`: URLs, timeouts, paths. Env var > `cockpit_settings.json` (cockpit Settings) > default.
+- `models.py`: `FillPlan` (what `botFillPlan` returns) and `plan_problems` (pre-fill checks).
+- `prep_studio.py`: `PrepStudio` bridge. Only `config.PREP_STUDIO_FUNCTIONS` may be called.
+- `portal_selectors.py`: every portal DOM assumption (page headings, section titles, label aliases,
+  overrides, line-item markers, never-click list). Named so it does not shadow stdlib `selectors`.
+- `bot_engine.py`: `IDRBot` (co-pilot: `tick()` detects the page and fills it; on-page panel) and
+  `BotWorker` (thread that owns Playwright; `call(method, *args)` returns a Future).
+- `cockpit_app.py`: Streamlit UI only, Prep Studio look. No Playwright, no validation rules.
+- `demo/`: local Prep Studio (`mock_prep_studio*.html` + generated `prep_studio_demo.*`) and a local
+  7-page copy of the form (`mock_idr_portal.html`). Tests and Demo mode use these only.
+- `tools/prep_studio_sim.js`: runs Prep Studio's Code.gs + DemoData.gs in Node with in-memory
+  Sheets/Drive and writes the demo fixture. Reads `../oon-operating-model/IDR-Prep-Studio-v4-Build/01-Web-App`.
+- Prep Studio side: the "IDR Cockpit bot bridge" section of that Code.gs (`botHello`, `botQueue`,
+  `botFillPlan`, `botFileChunk`; `markFiled` is the existing copy desk function).
 
 ## Hard constraints
-1. The bot never submits. No code path may click, press Enter on, or call `.submit()` / `requestSubmit()`
-   on the form's final Submit button. `IDRBot._click` refuses any element that matches
-   `SUBMIT_BUTTON`. Tests must keep proving the mock form's submit counter stays at 0.
-2. After filling, the browser stays open (headed) in state `AWAITING_HUMAN_SUBMIT` until the operator
-   records the outcome or closes it.
-3. Production runs headed: `headless=False` via `launch_persistent_context` on `./browser_profile`
-   (cookies and MFA persist). `IDR_HEADLESS=1` is for tests only.
-4. Only portal hosts in `config.ALLOWED_PORTAL_HOSTS` (plus `file://` for the mock) can be opened.
-5. Every bot action is logged (UI stream + `logs/` JSON lines). Never log document contents.
-6. Playwright objects stay on the `BotWorker` thread. Streamlit talks to it through queues only.
-7. Selectors only in `portal_selectors.py`. Code refers to fields by key (`FIELDS["claim_number"]`).
-8. Waits use `wait_for_selector` / locator waits with timeouts from `config.py`. No `time.sleep` in
-   the engine except the operator wait loop's poll interval.
-9. No real patient data (PHI) in the repo: sample cases, fixtures and docs stay synthetic.
-   `browser_profile/`, `data/` and `logs/` are git-ignored.
-10. A case reaches `Completed` only with a confirmation number entered by a person (`DISP-<digits>`).
+1. The person navigates and submits. The bot only types, picks options, ticks boxes and attaches files.
+   Every element the bot touches goes through `IDRBot._assert_safe`, which refuses buttons, links,
+   submit inputs and anything whose text is a navigation word. Tests prove the demo portal's
+   `submitCount` stays 0 and `nextClicks` equals the person's clicks.
+2. Fill only what is empty. A value the person typed is never overwritten; it is reported as
+   "differs". "Fill this page again" (the person's choice) replaces values.
+3. Values come only from Prep Studio's fill plan, in copy desk format (dates `Sep 15, 2026`, money
+   `1234.50`, phones `(817) 566-1232`, modifiers `25; 59`). No value is invented or reformatted here.
+4. A plan with problems (`plan_problems`), or a dispute not Ready / not open yet, fills nothing.
+5. Production runs headed with `launch_persistent_context` on `./browser_profile` (Google and portal
+   sign-in persist). `IDR_HEADLESS=1` is for tests only.
+6. Only `config.ALLOWED_PORTAL_HOSTS` and `script.google.com` (plus `file://` demo pages) are opened.
+7. Every bot action is logged (UI + `logs/` JSON lines). Never log document contents.
+8. Playwright objects stay on the `BotWorker` thread. Overlay callbacks only queue events; `tick()`
+   handles them.
+9. Selectors only in `portal_selectors.py`. The bot finds fields by page heading, section title and
+   label from the plan; `FIELD_OVERRIDES` (from codegen) wins over labels.
+10. No PHI in the repo: demo data is synthetic (DEMO claim numbers). `browser_profile*/`, `data/`
+    (downloaded documents, deleted after Mark as filed), `logs/` and `cockpit_settings.json` are git-ignored.
+11. Mark as filed needs a person-confirmed `DISP-<digits>`, the Notice PDF, the notice date and method
+    (same rules as Prep Studio's `markFiled`).
 
-## Case fields (spreadsheet columns)
-Case_ID, Claim_Number, Provider_NPI, Dispute_Amount, Service_Code, Plan_Type, Supporting_Doc_Path,
-Status (Pending, In Review, Completed, Failed), Confirmation_Number.
-Plan_Type must be one of the 7 portal options in `models.PLAN_TYPES` (exact text).
+## Changing Prep Studio's bot functions
+Bump `BOT_API_VERSION` in Code.gs and `config.PREP_STUDIO_API` together, run `node tools/prep_studio_sim.js`,
+then `pytest`.
 
-## When changing the portal mapping
-Record with codegen, paste the new selectors as the first entry of the field's list in
-`portal_selectors.py`, keep the old ones as fallbacks, and run `pytest`.
+## When the real portal differs
+Record with codegen. Add a different heading to `PAGE_TITLE_ALIASES`, a different label to
+`LABEL_ALIASES`, or a recorded selector to `FIELD_OVERRIDES` (keyed by Prep Studio field key). Then `pytest`.

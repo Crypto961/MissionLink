@@ -1,216 +1,258 @@
-"""Streamlit cockpit: load the queue, inspect a case, launch the bot, watch the log, record the outcome.
+"""IDR Cockpit: the US desk co-pilot screen, in Prep Studio's look.
 
-UI only. Validation lives in models.py, file handling in case_queue.py, and every Playwright call
-runs on the BotWorker thread (bot_engine.py).
+UI only. The bot (bot_engine.py) runs on its own thread and owns the browser; this page sends it
+commands and shows what it sees. Prep Studio stays the source of every value.
 """
 from __future__ import annotations
 
-import subprocess
-import sys
-from pathlib import Path
+import concurrent.futures
+from datetime import date
 
 import pandas as pd
 import streamlit as st
 
 import config
-from bot_engine import BotState, BotWorker
-from case_queue import CaseQueue
-from models import CONFIRMATION_PATTERN, PLAN_TYPES, CaseStatus
+from bot_engine import BotWorker
+from models import CONFIRMATION_PATTERN
 
-st.set_page_config(page_title="IDR HITL Cockpit", page_icon="🛫", layout="wide")
+st.set_page_config(page_title="IDR Cockpit", page_icon="🧭", layout="wide")
 
-STATUS_COLORS = {
-    CaseStatus.PENDING.value: "background-color: #fef3c7",
-    CaseStatus.IN_REVIEW.value: "background-color: #dbeafe",
-    CaseStatus.COMPLETED.value: "background-color: #dcfce7",
-    CaseStatus.FAILED.value: "background-color: #fee2e2",
+LOGO_URL = "https://drive.google.com/thumbnail?id=18bqSCdjITeFAI8RmT6EAngDvhOV5cXmX&sz=w1000"
+STATUS_STYLE = {
+    "filled": ("Filled", "#E3F8F0", "#047857"), "already": ("Already right", "#E3F5FC", "#00658B"),
+    "differs": ("Differs: check", "#FEF3DC", "#6B4A00"), "blank": ("Blank in Prep Studio", "#F1F5F9", "#475569"),
+    "skipped": ("You answer it", "#F1F5F9", "#475569"), "not_found": ("Not found: fill by hand", "#FDE8E9", "#B91C1C"),
+    "error": ("Error: fill by hand", "#FDE8E9", "#B91C1C"),
 }
 
+st.markdown("""
+<style>
+  .block-container { padding-top: 1.2rem; }
+  .ps-bar { background:#003B5C; color:#fff; border-radius:12px; padding:12px 18px; display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+  .ps-bar img { height:34px; background:#fff; border-radius:6px; padding:2px 6px; }
+  .ps-bar .n { font-weight:800; font-size:18px; } .ps-bar .who { margin-left:auto; font-size:12px; color:#C8D6E0; }
+  .pill { background:#00A3E0; color:#fff; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; }
+  .card { background:#fff; border:1px solid #DCE3EA; border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+  .kv { color:#475569; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .big { font-size:20px; font-weight:800; color:#003B5C; }
+  .badge { padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+  .b-ready { background:#E3F5FC; color:#00658B; } .b-filed { background:#E3F8F0; color:#047857; }
+  .b-early { background:#F1F5F9; color:#475569; } .b-late { background:#FDE8E9; color:#B91C1C; } .b-window { background:#FEF3DC; color:#6B4A00; }
+  .step { display:inline-block; width:22px; height:22px; border-radius:50%; background:#003B5C; color:#fff; text-align:center; font-weight:700; font-size:12px; line-height:22px; margin-right:6px; }
+</style>
+""", unsafe_allow_html=True)
+
 ss = st.session_state
-ss.setdefault("queue", None)
-ss.setdefault("worker", None)
+ss.setdefault("pending", {})  # name -> Future
 ss.setdefault("log_lines", [])
-ss.setdefault("notice", None)
+ss.setdefault("queue", None)
+ss.setdefault("pdf", None)
 
 
-# Helpers --------------------------------------------------------------------------------------------
-def load_sample() -> None:
-    if not config.SAMPLE_CASES_PATH.exists():
-        subprocess.run([sys.executable, str(config.BASE_DIR / "scripts" / "make_sample_cases.py")], check=True)
-    ss.queue = CaseQueue.load(config.SAMPLE_CASES_PATH)
-    ss.notice = f"Loaded {config.SAMPLE_CASES_PATH.name}"
+@st.cache_resource
+def _holder() -> dict:
+    return {}
 
 
-def get_worker(slow_mo: int) -> BotWorker:
-    worker: BotWorker | None = ss.worker
-    browser_open = worker is not None and worker.bot is not None and worker.bot.is_open
-    if worker is not None and worker.is_alive() and (browser_open or worker._bot_kwargs["slow_mo"] == slow_mo):
-        return worker
-    if worker is not None and worker.is_alive():
-        worker.shutdown()
-    worker = BotWorker(slow_mo=slow_mo)
-    worker.start()
-    ss.worker = worker
-    return worker
+def worker_for(mode: str, studio_url: str, slow_mo: int) -> BotWorker:
+    """One bot (one browser) at a time. Switching mode closes the other mode's browser."""
+    h = _holder()
+    key = (mode, studio_url)
+    if h.get("key") != key or not h["worker"].is_alive():
+        if h.get("worker"):
+            h["worker"].shutdown()
+            h["worker"].join(timeout=20)
+        profile = config.BROWSER_PROFILE_DIR if mode == "live" else config.BROWSER_PROFILE_DIR.with_name("browser_profile_demo")
+        h["worker"] = BotWorker(slow_mo=slow_mo, studio_url=studio_url, profile_dir=profile)
+        h["worker"].start()
+        h["key"] = key
+    return h["worker"]
 
 
-def status_style(row: pd.Series) -> list[str]:
-    return [STATUS_COLORS.get(str(row.get("Status") or CaseStatus.PENDING.value), "")] * len(row)
+def run(name: str, method: str, *args) -> None:
+    ss.pending[name] = worker.call(method, *args)
 
 
-def save_queue(queue: CaseQueue) -> None:
-    path = queue.save()
-    ss.notice = f"Saved {path.name}"
+def wait(method: str, *args, timeout: float = 120):
+    return worker.call(method, *args).result(timeout=timeout)
 
 
-# Sidebar --------------------------------------------------------------------------------------------
+# Sidebar: mode and settings --------------------------------------------------------------------------
 with st.sidebar:
-    st.header("Case queue")
-    upload = st.file_uploader("Upload cases (.xlsx or .csv)", type=["xlsx", "csv"])
-    if upload is not None and ss.get("upload_name") != upload.name:
+    st.image(LOGO_URL, width=160)
+    st.subheader("IDR Cockpit")
+    mode = st.radio("Mode", ["Live: Prep Studio + CMS portal", "Demo on this computer"],
+                    help="Demo uses a local copy of Prep Studio (synthetic disputes) and a local copy of the web form.")
+    demo = mode.startswith("Demo")
+    with st.expander("Settings", expanded=not demo and not config.PREP_STUDIO_URL):
+        studio_in = st.text_input("Prep Studio web app URL", value=config.PREP_STUDIO_URL,
+                                  placeholder="https://script.google.com/macros/s/.../exec")
+        portal_in = st.text_input("Portal start page", value=config.PORTAL_URL)
+        slow_mo = st.slider("Typing speed (ms between actions)", 0, 600, config.SLOW_MO_MS, step=50)
+        if st.button("Save settings"):
+            config.save_settings({"IDR_PREP_STUDIO_URL": studio_in.strip(), "IDR_PORTAL_URL": portal_in.strip(),
+                                  "IDR_SLOW_MO_MS": str(slow_mo)})
+            st.success("Saved. Restart the cockpit to use them.")
+    studio_url = config.MOCK_PREP_STUDIO_URL if demo else (studio_in.strip() or config.PREP_STUDIO_URL)
+    portal_url = config.MOCK_PORTAL_URL if demo else (portal_in.strip() or config.PORTAL_URL)
+    st.caption("The bot only fills fields. You click Next, Save & Add Another, answer pop-ups and Submit.")
+
+worker = worker_for("demo" if demo else "live", studio_url, slow_mo)
+for e in worker.drain_logs():
+    if e["level"] != "DEBUG":
+        ss.log_lines.append(f"{e['ts'][11:]}  {e['level']:<7} {e['action']}: {e['detail']}")
+ss.log_lines = ss.log_lines[-500:]
+snap = worker.snapshot
+
+st.markdown(
+    f"<div class='ps-bar'><span class='n'>IDR Cockpit</span><span class='pill'>US desk co-pilot</span>"
+    f"{'<span class=pill style=background:#F59E0B>DEMO</span>' if demo else ''}"
+    f"<span class='who'>{('Prep Studio: ' + snap['studio']) if snap.get('studio') else 'Prep Studio: not connected'}</span></div>",
+    unsafe_allow_html=True)
+
+# Finished background commands ------------------------------------------------------------------------
+for name, fut in list(ss.pending.items()):
+    if fut.done():
+        del ss.pending[name]
         try:
-            ss.queue = CaseQueue.from_upload(upload.getvalue(), upload.name, config.DATA_DIR / Path(upload.name).stem)
-            ss.upload_name = upload.name
-            ss.notice = f"Loaded {upload.name} (working copy saved to data/)"
-        except Exception as exc:  # show the problem, keep the old queue
-            st.error(f"Could not read {upload.name}: {exc}")
-    st.button("Load sample_cases.xlsx", on_click=load_sample, width="stretch")
-
-    st.header("Browser")
-    target = st.radio("Target", ["Live portal", "Mock form (local test)"], index=0,
-                      help=f"Live portal: {config.PORTAL_URL}")
-    portal_url = config.PORTAL_URL if target == "Live portal" else config.MOCK_PORTAL_URL + "?loginDelay=1500"
-    slow_mo = st.slider("slow_mo (ms between actions)", 0, 1000, config.SLOW_MO_MS, step=50,
-                        help="Takes effect the next time the browser opens.")
-    if ss.worker is not None and ss.worker.bot is not None and ss.worker.bot.is_open:
-        if st.button("Close browser", width="stretch"):
-            ss.worker.close_browser()
-    st.caption(f"Profile: `{config.BROWSER_PROFILE_DIR}`\n\nSign-in wait: {config.LOGIN_TIMEOUT_MS // 60000} min")
-    if ss.queue is not None and ss.queue.path is not None:
-        st.download_button("Download queue", ss.queue.to_bytes(), file_name=ss.queue.path.name,
-                           width="stretch")
-
-# Main -----------------------------------------------------------------------------------------------
-st.title("IDR HITL Cockpit")
-st.caption("The bot fills the Notice of IDR Initiation and stops. **You** review and click Submit in the browser.")
-if ss.notice:
-    st.toast(ss.notice)
-    ss.notice = None
-
-queue: CaseQueue | None = ss.queue
-if queue is None:
-    st.info("Upload a case file in the sidebar, or click **Load sample_cases.xlsx**.")
-    st.stop()
-
-rows = queue.rows()
-counts = pd.Series([r.status for r in rows]).value_counts()
-m = st.columns(5)
-m[0].metric("Cases", len(rows))
-for col, status in zip(m[1:], CaseStatus):
-    col.metric(status.value, int(counts.get(status.value, 0)))
-if dupes := queue.duplicate_ids():
-    st.warning("Duplicate Case_ID values: " + ", ".join(dupes))
-
-table = queue.frame.copy()
-table.insert(0, "Valid", ["✅" if r.case else f"❌ {len(r.errors)}" for r in rows])
-st.dataframe(table.style.apply(status_style, axis=1), width="stretch", hide_index=True)
-
-ids = [r.case_id for r in rows if r.case_id]
-if not ids:
-    st.error("No rows have a Case_ID.")
-    st.stop()
-pending_first = sorted(ids, key=lambda i: queue.find(i).status == CaseStatus.COMPLETED.value)
-case_id = st.selectbox("Case", pending_first)
-row = queue.find(case_id)
-
-left, right = st.columns([1, 1])
-with left:
-    st.subheader(f"Inspector · {case_id}")
-    if row.case:
-        c = row.case
-        st.success("All fields valid")
-        st.table(pd.DataFrame(
-            [("Claim_Number", c.claim_number), ("Provider_NPI", c.provider_npi),
-             ("Dispute_Amount", f"${c.dispute_amount:,.2f}"), ("Service_Code", c.service_code),
-             ("Plan_Type", c.plan_type), ("Supporting_Doc_Path", str(c.supporting_doc_path)),
-             ("Status", c.status.value), ("Confirmation_Number", c.confirmation_number or "")],
-            columns=["Field", "Value"]).set_index("Field"))
-    else:
-        st.error(f"{len(row.errors)} problem(s). Fix the spreadsheet and reload.")
-        for e in row.errors:
-            st.markdown(f"- {e}")
-        with st.expander("Valid Plan_Type values"):
-            st.markdown("\n".join(f"- {p}" for p in PLAN_TYPES))
-
-    worker: BotWorker | None = ss.worker
-    busy = worker is not None and (worker.busy.is_set() or worker.state in (
-        BotState.LAUNCHING, BotState.WAITING_FOR_LOGIN, BotState.FILLING))
-    can_launch = row.case is not None and row.case.ready_to_launch and not busy
-    if st.button("🚀 Launch bot (fill only, no submit)", type="primary", disabled=not can_launch):
-        worker = get_worker(slow_mo)
-        try:
-            worker.fill(row.case, portal_url)
-            queue.set_status(case_id, CaseStatus.IN_REVIEW)
-            save_queue(queue)
-            ss.log_lines.append(f"--- launch {case_id} -> {portal_url}")
+            result = fut.result()
+            if name == "connect":
+                st.toast(f"Prep Studio connected as {result.email} ({result.role})")
+            elif name == "load":
+                st.toast(f"Loaded {result.id}")
         except Exception as exc:
-            st.error(str(exc))
-        st.rerun()
-    if row.case and not row.case.ready_to_launch:
-        st.caption("This case is Completed.")
+            st.error(f"{name}: {exc}")
 
+# Step 1: open the browser ----------------------------------------------------------------------------
+left, right = st.columns([5, 7], gap="large")
+with left:
+    st.markdown("<div class='card'><span class='step'>1</span><b>Open the browser</b><br>"
+                "<span class='kv'>Prep Studio sign-in and the portal open in the bot's own window</span></div>", unsafe_allow_html=True)
+    c1, c2 = st.columns(2)
+    if c1.button("Connect Prep Studio", type="primary", disabled="connect" in ss.pending or not studio_url, width="stretch"):
+        run("connect", "connect_studio", studio_url)
+    if c2.button("Open the portal", disabled="portal" in ss.pending, width="stretch"):
+        run("portal", "open_portal", portal_url)
+    if "connect" in ss.pending:
+        st.info("Sign in to Google in the bot's browser window if it asks (only the first time).")
+    if not studio_url:
+        st.warning("Set the Prep Studio web app URL in Settings (sidebar).")
+
+    st.markdown("<div class='card'><span class='step'>2</span><b>In the portal: Start a Dispute, then enter the reference</b><br>"
+                "<span class='kv'>Type the Prep Studio reference number in the IDR Cockpit panel on the portal page, or pick it here</span></div>",
+                unsafe_allow_html=True)
+    if snap.get("studio"):
+        if st.button("Refresh the US desk queue") or ss.queue is None:
+            try:
+                ss.queue = wait("studio_queue")
+            except Exception as exc:
+                st.error(str(exc))
+        rows = ss.queue or []
+        if rows:
+            df = pd.DataFrame([{"Reference": q.id, "Payer": q.plan, "Kind": q.kind, "Lines": q.lines, "Initiate by": q.initiate_by,
+                                "Window": {"early": "Not open yet", "window": "Open", "late": "Late (extension)"}.get(q.band, q.band)}
+                               for q in rows])
+            st.dataframe(df, hide_index=True, width="stretch")
+            pick = st.selectbox("Reference number", [q.id for q in rows])
+            if st.button("Use this dispute", disabled="load" in ss.pending):
+                run("load", "load_reference", pick)
+        else:
+            st.caption("No disputes are Ready for US desk.")
+
+# Live status -----------------------------------------------------------------------------------------
 with right:
     @st.fragment(run_every=1)
-    def live_panel() -> None:
-        worker: BotWorker | None = ss.worker
-        for e in worker.drain_logs() if worker else []:
+    def live() -> None:
+        s = worker.snapshot
+        for e in worker.drain_logs():
             if e["level"] != "DEBUG":
-                ss.log_lines.append(f"{e['ts'][11:]} {e['level']:<7} {e['action']}: {e['detail']}")
-        ss.log_lines = ss.log_lines[-400:]
-        state = worker.state if worker else BotState.IDLE
-        st.subheader("Execution log")
-        st.markdown(f"**Bot state:** {state.value}" + (f" · case {worker.current_case_id}" if worker and
-                                                        worker.current_case_id else ""))
-        if state is BotState.WAITING_FOR_LOGIN:
-            st.warning("Sign in and finish MFA in the browser window. The bot continues on its own.")
-        if state is BotState.AWAITING_HUMAN_SUBMIT:
-            st.warning("Form filled. Review every field in the browser, then click **Submit** yourself.")
-        st.code("\n".join(ss.log_lines[-60:]) or "No activity yet.", language="log")
-        result = worker.last_result if worker else None
-        if result and result.fields:
-            st.dataframe(pd.DataFrame([{"Field": f.label, "Expected": f.expected, "In form": f.actual,
-                                        "OK": "✅" if f.ok else "❌"} for f in result.fields]),
-                         hide_index=True, width="stretch")
-        if result and result.error:
-            st.error(result.error)
-        if worker and worker.detected_confirmation and worker.detected_confirmation != ss.get("suggested"):
-            ss.suggested = worker.detected_confirmation
+                ss.log_lines.append(f"{e['ts'][11:]}  {e['level']:<7} {e['action']}: {e['detail']}")
+        st.markdown("<div class='card'><span class='step'>3</span><b>Co-pilot</b> · the bot fills each page you open</div>",
+                    unsafe_allow_html=True)
+        a, b, c = st.columns(3)
+        a.markdown(f"<div class='kv'>Dispute</div><div class='big'>{s.get('dispute') or '—'}</div>", unsafe_allow_html=True)
+        b.markdown(f"<div class='kv'>Page on screen</div><div class='big' style='font-size:15px'>{s.get('page_title') or '—'}</div>",
+                   unsafe_allow_html=True)
+        line = f"{min(s.get('line', 0), s.get('lines', 0))} of {s.get('lines')}" if s.get("lines") else "—"
+        c.markdown(f"<div class='kv'>Line item</div><div class='big'>{line}</div>", unsafe_allow_html=True)
+        if s.get("dispute"):
+            st.caption(f"{s.get('provider', '')} → {s.get('payer', '')} · {s.get('kind', '')} · state: {s.get('state')}")
+        if s.get("problems"):
+            st.error("Fix in Prep Studio before filing:\n\n" + "\n".join(f"- {p}" for p in s["problems"]))
+        elif s.get("message"):
+            (st.success if s.get("confirmation") else st.info)(s["message"])
+        if s.get("to_check"):
+            st.warning("Check these on the portal:\n\n" + "\n".join(f"- {t}" for t in s["to_check"]))
+        if s.get("minutes", 0) >= 40:
+            st.warning(f"Portal session: {s['minutes']} minutes used. The portal times out at 60 minutes and saves nothing.")
+        reports = s.get("reports") or []
+        if reports:
+            r = reports[-1]
+            st.markdown(f"**{r['title']}{' · line ' + str(r['line_no']) if r.get('line_no') else ''}** · {r['at']}")
+            st.dataframe(pd.DataFrame([{"Field": f["label"].rstrip(":")[:70], "Prep Studio": f["expected"][:60],
+                                        "Portal": f["actual"][:60], "Result": STATUS_STYLE.get(f["status"], (f["status"],))[0]}
+                                       for f in r["fields"]]), hide_index=True, width="stretch")
+        if s.get("dispute"):
+            x, y, z = st.columns(3)
+            if x.button("Fill this page again", help="Replaces what is on the page with Prep Studio's values"):
+                worker.call("refill")
+            if y.button("◀ Line"):
+                worker.call("set_line", max(0, s.get("line", 1) - 2))
+            if z.button("Line ▶"):
+                worker.call("set_line", s.get("line", 1))
+        if s.get("confirmation") and ss.get("seen_confirmation") != s["confirmation"]:
+            ss.seen_confirmation = s["confirmation"]
             st.rerun(scope="app")
 
-    live_panel()
+    live()
 
-st.divider()
-st.subheader("Record the outcome (after you submit in the browser)")
-with st.form("outcome", clear_on_submit=False):
-    suggestion = ss.get("suggested") or ""
-    number = st.text_input("Confirmation number from the portal", value=suggestion, placeholder="DISP-1234567",
-                           help="Shown by the portal after you click Submit. Check it before saving.")
-    a, b = st.columns(2)
-    complete = a.form_submit_button("✅ Mark Completed and save", type="primary")
-    failed = b.form_submit_button("Mark Failed")
-if complete:
-    number = number.strip().upper()
-    if not CONFIRMATION_PATTERN.fullmatch(number):
-        st.error("Enter the portal confirmation number, e.g. DISP-1234567.")
+# Step 4: mark as filed -------------------------------------------------------------------------------
+st.markdown("<div class='card'><span class='step'>4</span><b>After you click Submit: mark it as filed in Prep Studio</b><br>"
+            "<span class='kv'>Same as the copy desk: portal number, the Notice PDF, and when and how the other party was sent a copy</span></div>",
+            unsafe_allow_html=True)
+hello = None
+try:
+    hello = wait("studio_hello", timeout=10) if snap.get("studio") else None
+except Exception:
+    hello = None
+f1, f2 = st.columns([3, 2])
+with f1:
+    number = st.text_input("Portal dispute number", value=snap.get("confirmation", ""), placeholder="DISP-1234567")
+    p1, p2 = st.columns(2)
+    if p1.button("Save the portal page as PDF", disabled=not snap.get("portal_open"),
+                 help="Use this on the portal's confirmation page (same as Save as PDF)."):
+        try:
+            ss.pdf = (f"Notice of IDR Initiation - {snap.get('dispute') or 'dispute'}.pdf", wait("capture_pdf", timeout=60))
+        except Exception as exc:
+            st.error(f"Could not save the page as PDF: {exc}. Use Save as PDF in the portal and upload it instead.")
+    upload = p2.file_uploader("…or upload the PDF", type=["pdf"], label_visibility="collapsed")
+    if upload is not None:
+        ss.pdf = (upload.name, upload.getvalue())
+    if ss.pdf:
+        st.caption(f"PDF ready: {ss.pdf[0]} ({len(ss.pdf[1]) / 1024:.0f} KB)")
+with f2:
+    notice_date = st.date_input("Copy of the notice sent to the other party on", value=date.today(), max_value=date.today())
+    methods = hello.nip_methods if hello else ["Email", "Mail", "Fax", "Portal"]
+    method = st.selectbox("Sent by", ["Select"] + methods)
+if st.button("Mark as filed in Prep Studio", type="primary", disabled=not snap.get("dispute")):
+    num = number.strip().upper()
+    if not CONFIRMATION_PATTERN.fullmatch(num):
+        st.error("Enter the portal dispute number, like DISP-1234567.")
+    elif not ss.pdf:
+        st.error("Save or upload the Notice of IDR Initiation PDF first.")
+    elif method == "Select":
+        st.error("Pick how the notice was sent to the non-initiating party.")
     else:
         try:
-            queue.set_status(case_id, CaseStatus.COMPLETED, number)
-            save_queue(queue)
-            ss.suggested = None
+            wait("mark_filed", num, ss.pdf[1], ss.pdf[0], notice_date.isoformat(), method, timeout=180)
+            ss.pdf, ss.queue = None, None
+            st.success(f"Marked as filed: {num}. The dispute's downloaded documents were deleted from this computer.")
             st.rerun()
+        except concurrent.futures.TimeoutError:
+            st.error("Prep Studio did not answer in time. Check the dispute in Prep Studio before trying again.")
         except Exception as exc:
             st.error(str(exc))
-if failed:
-    queue.set_status(case_id, CaseStatus.FAILED)
-    save_queue(queue)
-    st.rerun()
+
+with st.expander("Activity log"):
+    st.code("\n".join(ss.log_lines[-200:]) or "No activity yet.", language="log")
+    st.caption(f"Full log: {config.LOG_DIR}")
