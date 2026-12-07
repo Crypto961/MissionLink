@@ -48,6 +48,20 @@ If you typed something yourself, the bot leaves it and lists it under **Check th
 
 The portal times out after 60 minutes and saves nothing; the cockpit warns you from 40 minutes.
 
+## If Chrome opens on a blank page
+
+Chrome opened, but your PC does not let the cockpit control it. On work PCs this is almost always a
+Chrome policy set by IT (for example **RemoteDebuggingAllowed** in the Google Admin console). After 45
+seconds the cockpit says so in the black window.
+
+1. Double-click **Check this PC.bat**. It writes a short report (Chrome version, its policies, a test
+   start) and opens it in Notepad. It contains no dispute data and nothing is sent anywhere.
+2. Send the report to IT and ask them to allow the IDR Cockpit to control Chrome for the US desk
+   users (Google Admin console: Chrome browser settings, remote debugging), or to say which browser
+   the cockpit should use. Do not change browsers on your own: the policy is IT's security decision.
+
+Other causes the report also shows: Chrome not installed, or another cockpit window already open.
+
 ## Try it without Prep Studio or the portal
 
 Click **Demo** in the cockpit's header (or start it with `python cockpit.py --demo`). A local copy of Prep Studio (6 synthetic disputes)

@@ -342,6 +342,8 @@ class IDRBot:
             # Google sign-in refuses browsers that announce automation.
             "ignore_default_args": ["--enable-automation"],
             "args": CHROME_PRIVACY_ARGS,
+            "chromium_sandbox": config.CHROME_SANDBOX,  # Playwright turns the sandbox off unless asked
+            "timeout": config.LAUNCH_TIMEOUT_MS,
         }
         if config.CHROMIUM_EXECUTABLE:
             options["executable_path"] = config.CHROMIUM_EXECUTABLE
@@ -353,9 +355,10 @@ class IDRBot:
         try:
             self.context = self._pw.chromium.launch_persistent_context(**options)
         except Exception as exc:
-            name = {"chrome": "Google Chrome", "msedge": "Microsoft Edge"}.get(config.BROWSER_CHANNEL, "the browser")
-            raise BotError(f"Could not open {name}. Install it (or close a cockpit window that is already open), "
-                           f"then try again. ({str(exc).splitlines()[0]})") from exc
+            from diagnose import explain_launch_failure
+            self._pw.stop()
+            self._pw = None
+            raise BotError(explain_launch_failure(exc, self.profile_dir)) from exc
         self.log("browser_started", f"{channel}, cockpit profile, slow_mo={self.slow_mo}ms")
         self.context.set_default_timeout(config.ACTION_TIMEOUT_MS)
         self.context.set_default_navigation_timeout(config.NAVIGATION_TIMEOUT_MS)

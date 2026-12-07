@@ -22,6 +22,10 @@ fills its empty fields from IDR Prep Studio. It never clicks a button or a link.
 
 ## Layout
 - `config.py`: URLs, timeouts, paths. Env var > `cockpit_settings.json` (cockpit Settings) > default.
+  Profile, documents, logs and settings live in `STATE_DIR` (`%LOCALAPPDATA%\IDR-Cockpit` on Windows, never
+  the program folder, which may be OneDrive-synced).
+- `diagnose.py`: explains a failed Chrome start (IT policies such as `RemoteDebuggingAllowed`); `cockpit.py --check`
+  and `Check this PC.bat` print the local report.
 - `models.py`: `FillPlan` (what `botFillPlan` returns) and `plan_problems` (pre-fill checks).
 - `prep_studio.py`: `PrepStudio` bridge. Only `config.PREP_STUDIO_FUNCTIONS` may be called.
 - `portal_selectors.py`: every portal DOM assumption (page headings, section titles, label aliases,
@@ -48,8 +52,9 @@ fills its empty fields from IDR Prep Studio. It never clicks a button or a link.
 3. Values come only from Prep Studio's fill plan, in copy desk format (dates `Sep 15, 2026`, money
    `1234.50`, phones `(817) 566-1232`, modifiers `25; 59`). No value is invented or reformatted here.
 4. A plan with problems (`plan_problems`), or a dispute not Ready / not open yet, fills nothing.
-5. Production runs headed with `launch_persistent_context` on `./browser_profile` (Google and portal
-   sign-in persist). `IDR_HEADLESS=1` is for tests only.
+5. Production runs headed with `launch_persistent_context` on `STATE_DIR/browser_profile` (Google and portal
+   sign-in persist), with Chrome's sandbox on (`chromium_sandbox`; off only as root on Linux). `IDR_HEADLESS=1`
+   is for tests only. Never bypass an IT Chrome policy (e.g. by switching browsers) on the user's behalf.
 6. The portal is asked at every start (any https site, `check_portal_url`; http refused). The bot fills,
    shows its panel and accepts panel events only on that session's site (`IDRBot.portal_host`,
    `is_portal_url`), never other tabs. Prep Studio only on `script.google.com`; `file://` only for demo pages.

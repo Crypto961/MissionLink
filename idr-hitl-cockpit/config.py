@@ -7,10 +7,16 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-SETTINGS_FILE = BASE_DIR / "cockpit_settings.json"
+# Where the browser profile, downloaded documents, logs and settings live. On Windows this is
+# %LOCALAPPDATA%\IDR-Cockpit: never the program folder, which may sit on a OneDrive-synced Desktop
+# (that would copy sign-in cookies and dispute documents to the cloud).
+STATE_DIR = Path(os.environ.get("IDR_STATE_DIR") or (
+    Path(os.environ["LOCALAPPDATA"]) / "IDR-Cockpit" if os.name == "nt" and os.environ.get("LOCALAPPDATA") else BASE_DIR))
+SETTINGS_FILE = STATE_DIR / "cockpit_settings.json"
 
 
 def _saved() -> dict:
@@ -42,6 +48,7 @@ def save_settings(values: dict) -> None:
     """Saves cockpit settings (for example the Prep Studio URL). Takes effect on the next start."""
     data = _saved()
     data.update({k: v for k, v in values.items() if v is not None})
+    SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
     SETTINGS_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
@@ -76,7 +83,7 @@ OPERATOR_POLL_MS = _env_int("IDR_OPERATOR_POLL_MS", 1000)
 STUDIO_CALL_TIMEOUT_MS = _env_int("IDR_STUDIO_CALL_TIMEOUT_MS", 120 * 1000)
 
 # Browser -----------------------------------------------------------------------------------------
-BROWSER_PROFILE_DIR = Path(_env("IDR_BROWSER_PROFILE", str(BASE_DIR / "browser_profile")))
+BROWSER_PROFILE_DIR = Path(_env("IDR_BROWSER_PROFILE", str(STATE_DIR / "browser_profile")))
 SLOW_MO_MS = _env_int("IDR_SLOW_MO_MS", 150)
 # Production is always headed. Tests and CI set IDR_HEADLESS=1.
 HEADLESS = _env_bool("IDR_HEADLESS", False)
@@ -86,12 +93,16 @@ BROWSER_CHANNEL = _env("IDR_BROWSER_CHANNEL", "chrome").strip().lower()
 # Optional path to a Chromium binary (overrides the channel).
 CHROMIUM_EXECUTABLE = _env("IDR_CHROMIUM_EXECUTABLE", "") or None
 VIEWPORT = {"width": 1400, "height": 900}
+# Chrome's security sandbox stays on. It can only run without it as root on Linux (test containers).
+CHROME_SANDBOX = _env_bool("IDR_CHROME_SANDBOX", not (sys.platform.startswith("linux") and hasattr(os, "geteuid") and os.geteuid() == 0))
+# How long to wait for Chrome to accept the cockpit's connection before explaining why not.
+LAUNCH_TIMEOUT_MS = _env_int("IDR_LAUNCH_TIMEOUT_MS", 45 * 1000)
 
 # Files -------------------------------------------------------------------------------------------
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = STATE_DIR / "data"
 # Documents downloaded from Prep Studio for the dispute being filed. Deleted after Mark as filed.
 FILES_DIR = DATA_DIR / "files"
-LOG_DIR = BASE_DIR / "logs"
+LOG_DIR = STATE_DIR / "logs"
 # Activity logs hold no PHI (field keys, statuses and counts only). Older logs are deleted at start.
 LOG_RETENTION_DAYS = _env_int("IDR_LOG_RETENTION_DAYS", 90)
 MAX_DISPUTE_UPLOAD_MB = _env_int("IDR_MAX_UPLOAD_MB", 500)

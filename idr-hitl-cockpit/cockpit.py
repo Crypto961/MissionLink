@@ -262,7 +262,12 @@ class CockpitApp:
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="IDR Cockpit: US desk co-pilot")
     parser.add_argument("--demo", action="store_true", help="start in Demo mode (local Prep Studio and form)")
+    parser.add_argument("--check", action="store_true", help="check this PC (Chrome, its policies) and print a report for IT")
     args = parser.parse_args(argv)
+    if args.check:
+        from diagnose import report
+        print(report())
+        return 0
     purge_local_files()  # documents left by a cockpit that was closed mid-dispute; old logs
     print("IDR Cockpit is running in its Chrome window. Close that window (or this one) to stop.")
     app = CockpitApp(demo=args.demo)
@@ -271,7 +276,13 @@ def main(argv: Optional[list[str]] = None) -> int:
     except KeyboardInterrupt:
         pass
     except Exception as exc:
-        print(f"The cockpit stopped: {exc}")
+        message = str(exc).split("\n")[0]
+        print("\n  The cockpit could not start:\n\n  " + message + "\n")
+        try:
+            config.LOG_DIR.mkdir(parents=True, exist_ok=True)
+            (config.LOG_DIR / "startup-error.txt").write_text(message + "\n", encoding="utf-8")
+        except OSError:
+            pass
         return 1
     return 0
 

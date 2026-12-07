@@ -86,3 +86,23 @@ def test_urls():
 def test_safe_name():
     assert safe_name('EOB: "a/b".pdf') == "EOB_ _a_b_.pdf"
     assert safe_name("..") == "document"
+
+
+def test_launch_failures_are_explained(monkeypatch, tmp_path):
+    import diagnose
+    monkeypatch.setattr(diagnose, "chrome_policies", lambda: {"RemoteDebuggingAllowed": 0})
+    monkeypatch.setattr(diagnose, "chrome_paths", lambda: [tmp_path / "chrome.exe"])
+    msg = diagnose.explain_launch_failure(TimeoutError("Timeout 45000ms exceeded."), tmp_path)
+    assert "RemoteDebuggingAllowed = 0" in msg and "IT" in msg
+    monkeypatch.setattr(diagnose, "chrome_policies", lambda: {})
+    msg = diagnose.explain_launch_failure(TimeoutError("Timeout 45000ms exceeded."), tmp_path)
+    assert "blank page" in msg and "Check this PC.bat" in msg
+    assert diagnose.blocking_policies({"DeveloperToolsAvailability": 2, "RemoteDebuggingAllowed": 1}) == [
+        diagnose.BLOCKING["DeveloperToolsAvailability"][1]]
+
+
+def test_sandbox_and_state_folder_defaults():
+    import os
+    if os.name == "nt":
+        assert config.CHROME_SANDBOX and "IDR-Cockpit" in str(config.STATE_DIR)
+    assert config.BROWSER_PROFILE_DIR.parent == config.STATE_DIR and config.FILES_DIR.parent.parent == config.STATE_DIR

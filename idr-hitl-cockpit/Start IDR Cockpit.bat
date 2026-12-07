@@ -61,8 +61,9 @@ goto end
 
 :fail
 echo.
-echo   Something went wrong (see the messages above). Check the internet connection and try again.
-echo   To start over, delete the .venv folder in this folder and double-click this file again.
+echo   The cockpit stopped. The reason is shown above.
+echo   For a report to send to IT, double-click "Check this PC.bat".
+echo   To reinstall, delete the .venv folder in this folder and double-click this file again.
 echo.
 pause
 

@@ -29,11 +29,11 @@ call any other website.
 
 | What | Where | Kept |
 | --- | --- | --- |
-| Downloaded dispute documents | `data/files/<dispute>/` | Deleted after Mark as filed, when you change dispute, when the browser closes, and at every cockpit start |
+| Downloaded dispute documents | `%LOCALAPPDATA%\IDR-Cockpit\data\files\<dispute>\` (not the program folder: a Desktop synced to OneDrive would upload them) | Deleted after Mark as filed, when you change dispute, when the browser closes, and at every cockpit start |
 | Values on screen | Memory of the cockpit program and its Chrome tab | Until the cockpit window is closed |
-| Activity log | `logs/bot-YYYYMMDD.jsonl` | No PHI: field keys, statuses, counts, dispute reference and DISP number only (a test enforces it). Deleted after 90 days (`IDR_LOG_RETENTION_DAYS`) |
-| Sign-in cookies | `browser_profile/` (the cockpit's own Chrome profile) | Until you delete the folder; keeps Google and portal sign-in |
-| Settings | `cockpit_settings.json` | Prep Studio URL and similar; no PHI |
+| Activity log | `%LOCALAPPDATA%\IDR-Cockpit\logs\bot-YYYYMMDD.jsonl` | No PHI: field keys, statuses, counts, dispute reference and DISP number only (a test enforces it). Deleted after 90 days (`IDR_LOG_RETENTION_DAYS`) |
+| Sign-in cookies | `%LOCALAPPDATA%\IDR-Cockpit\browser_profile\` (the cockpit's own Chrome profile) | Until you delete the folder; keeps Google and portal sign-in |
+| Settings | `%LOCALAPPDATA%\IDR-Cockpit\cockpit_settings.json` | Prep Studio URL and similar; no PHI |
 
 ## Which website gets the data
 
@@ -62,7 +62,8 @@ turned off, because they can send typed text or page content to Google:
 - Saving addresses, payment cards and form entries; saving passwords
 - Crash reports (they can contain page memory) and the disk cache of pages
 
-Safe Browsing stays on in standard mode (it checks website addresses, not form content).
+Safe Browsing stays on in standard mode (it checks website addresses, not form content). Chrome's
+security sandbox stays on, and your organization's Chrome policies apply; the cockpit never works around them.
 
 Why not your everyday Chrome profile: Chrome does not allow automation of the profile you browse with,
 and it would give the bot your other tabs and accounts. Sign in to the cockpit profile with the same
@@ -83,4 +84,5 @@ Workspace account; your organization's Chrome policies apply to it once you sign
 - [ ] Prep Studio Users tab: only the people who need it are US Members or Admins.
 - [ ] Never paste real dispute data into email, chat, tickets or AI tools (including AI assistants
       used to build or support this software). Use the Demo mode or synthetic data for support.
-- [ ] When a PC is reassigned, delete the cockpit folder (it holds the profile and sign-in cookies).
+- [ ] When a PC is reassigned, delete `%LOCALAPPDATA%\IDR-Cockpit` (profile, sign-in cookies, logs).
+- [ ] If IT blocks programs from controlling Chrome, IT decides whether to allow it for the cockpit.
