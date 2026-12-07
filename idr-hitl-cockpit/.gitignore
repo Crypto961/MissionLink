@@ -1,0 +1,8 @@
+browser_profile/
+data/*
+!data/.gitkeep
+logs/*
+!logs/.gitkeep
+__pycache__/
+.pytest_cache/
+*.pyc

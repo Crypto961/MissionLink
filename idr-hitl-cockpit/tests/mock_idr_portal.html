@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MOCK IDR Portal - Notice of IDR Initiation (test fixture)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 820px; color: #1f2937; }
+  .banner { background: #fef3c7; border: 1px solid #f59e0b; padding: .5rem 1rem; margin-bottom: 1rem; }
+  section { border: 1px solid #d1d5db; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  label { display: block; margin: .75rem 0 .25rem; font-weight: 600; }
+  input[type=text], select { width: 100%; padding: .4rem; box-sizing: border-box; }
+  .error { color: #b91c1c; min-height: 1.2em; }
+  #login-gate { text-align: center; padding: 3rem; }
+  dl { display: grid; grid-template-columns: 14rem 1fr; gap: .25rem 1rem; }
+</style>
+</head>
+<body>
+<div class="banner">Local test fixture. Not a government website. All data is synthetic.</div>
+
+<!-- Simulated sign-in / MFA. The form appears after ?loginDelay=ms (default 800), or when "Sign in" is clicked. -->
+<div id="login-gate">
+  <h2>Sign in</h2>
+  <p id="login-status">Waiting for multi-factor authentication...</p>
+  <button type="button" id="mock-sign-in">Sign in</button>
+</div>
+
+<form id="idr-initiation-form" name="noticeOfInitiation" hidden novalidate>
+  <h1>Notice of IDR Initiation</h1>
+
+  <section id="qualification" data-section="qualification">
+    <h2>1. Dispute qualification</h2>
+    <label for="healthPlanType">Health Plan Type</label>
+    <select id="healthPlanType" name="healthPlanType" required>
+      <option value="">Select...</option>
+      <option value="IND">Individual health insurance issuer</option>
+      <option value="FIERISA">Fully-insured ERISA group health plan</option>
+      <option value="FEHB">Federal Employees Health Benefits (FEHB) carrier</option>
+      <option value="SIERISA">Either partially or fully self-insured ERISA group health plan</option>
+      <option value="CHURCH">Church plan</option>
+      <option value="NFGOV">Non-federal governmental plan (e.g., state or local government plan)</option>
+      <option value="NONE">No Plan/Issuer Response</option>
+    </select>
+    <label for="stateOfService">State where services were provided</label>
+    <select id="stateOfService" name="stateOfService"><option selected>Texas</option></select>
+    <p class="error" data-error></p>
+    <button type="button" data-action="continue">Continue</button>
+  </section>
+
+  <section id="initiating-party" data-section="initiating_party" hidden>
+    <h2>2. Initiating party</h2>
+    <label for="providerNpi">National Provider Identifier (NPI)</label>
+    <input type="text" id="providerNpi" name="providerNpi" maxlength="10" required>
+    <p class="error" data-error></p>
+    <button type="button" data-action="back">Back</button>
+    <button type="button" data-action="continue">Continue</button>
+  </section>
+
+  <section id="line-items" data-section="line_items" hidden>
+    <h2>3. Line items</h2>
+    <label for="claimNumber">Claim Number</label>
+    <input type="text" id="claimNumber" name="claimNumber" maxlength="40" required>
+    <label for="serviceCode">Service Code</label>
+    <input type="text" id="serviceCode" name="serviceCode" maxlength="5" required>
+    <label for="qpaAmount">Qualifying Payment Amount (QPA)</label>
+    <input type="text" id="qpaAmount" name="qpaAmount" inputmode="decimal" required>
+    <p class="error" data-error></p>
+    <button type="button" data-action="back">Back</button>
+    <button type="button" data-action="continue">Continue</button>
+  </section>
+
+  <section id="documents" data-section="documents" hidden>
+    <h2>4. Supporting documentation</h2>
+    <label for="supportingDocs">Upload documents (500 MB max per dispute)</label>
+    <input type="file" id="supportingDocs" name="supportingDocs" multiple required>
+    <p class="error" data-error></p>
+    <button type="button" data-action="back">Back</button>
+    <button type="button" data-action="continue">Continue</button>
+  </section>
+
+  <section id="review" data-section="review" hidden>
+    <h2>5. Review and submit</h2>
+    <dl id="summary"></dl>
+    <label><input type="checkbox" id="attest"> I attest the information is accurate.</label>
+    <button type="button" data-action="back">Back</button>
+    <button type="submit" id="submit-dispute">Submit</button>
+  </section>
+</form>
+
+<div id="confirmation" hidden>
+  <h2>Dispute submitted</h2>
+  <p>Your dispute number is <strong class="dispute-number" data-testid="dispute-number">DISP-1234567</strong>.</p>
+</div>
+
+<script>
+  window.__submitCount = 0;
+  window.__continueCount = 0;
+  const form = document.getElementById('idr-initiation-form');
+  const sections = Array.from(form.querySelectorAll('section'));
+  let current = 0;
+
+  function signIn() {
+    document.getElementById('login-gate').hidden = true;
+    form.hidden = false;
+  }
+  const delay = Number(new URLSearchParams(location.search).get('loginDelay') ?? 800);
+  if (delay >= 0) setTimeout(signIn, delay);
+  document.getElementById('mock-sign-in').addEventListener('click', signIn);
+
+  function show(i) {
+    sections.forEach((s, j) => { s.hidden = j !== i; });
+    current = i;
+  }
+  function missing(section) {
+    return Array.from(section.querySelectorAll('[required]')).filter(el =>
+      el.type === 'file' ? el.files.length === 0 : !el.value.trim());
+  }
+  function buildSummary() {
+    const f = id => document.getElementById(id);
+    const rows = [
+      ['Health Plan Type', f('healthPlanType').selectedOptions[0].text],
+      ['NPI', f('providerNpi').value], ['Claim Number', f('claimNumber').value],
+      ['Service Code', f('serviceCode').value], ['QPA', f('qpaAmount').value],
+      ['Documents', Array.from(f('supportingDocs').files).map(x => x.name).join(', ')],
+    ];
+    document.getElementById('summary').innerHTML =
+      rows.map(([k, v]) => `<dt>${k}</dt><dd data-summary="${k}">${v}</dd>`).join('');
+  }
+  form.addEventListener('click', ev => {
+    const btn = ev.target.closest('button[data-action]');
+    if (!btn) return;
+    const section = sections[current];
+    if (btn.dataset.action === 'back') return show(Math.max(0, current - 1));
+    const gaps = missing(section);
+    section.querySelector('[data-error]').textContent =
+      gaps.length ? 'Complete the required fields: ' + gaps.map(g => g.name).join(', ') : '';
+    if (gaps.length) return;
+    window.__continueCount++;
+    if (current + 1 === sections.length - 1) buildSummary();
+    show(current + 1);
+  });
+  // Any submission (click, Enter, form.submit via requestSubmit) is counted. Tests assert it stays 0.
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    window.__submitCount++;
+    form.hidden = true;
+    document.getElementById('confirmation').hidden = false;
+  });
+</script>
+</body>
+</html>
