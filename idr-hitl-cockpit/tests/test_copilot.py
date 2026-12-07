@@ -265,3 +265,31 @@ def test_fills_only_on_the_site_entered(bot):
     bot.tick()
     assert portal.get_by_label("Tax ID:").input_value() != ""
     assert other.get_by_label("Tax ID:").input_value() == ""
+
+
+def test_leftover_cockpit_window_is_closed_at_start(tmp_path):
+    """A Chrome left open on the cockpit profile by an earlier start used to break every start."""
+    import subprocess
+    import diagnose
+    prof = tmp_path / "profile"
+    prof.mkdir()
+    exe = config.CHROMIUM_EXECUTABLE or "/opt/google/chrome/chrome"
+    orphan = subprocess.Popen([exe, f"--user-data-dir={prof}", "--headless=new", "--no-sandbox", "about:blank"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    other = subprocess.Popen([exe, f"--user-data-dir={tmp_path / 'someone-elses'}", "--headless=new", "--no-sandbox", "about:blank"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        deadline = time.monotonic() + 15
+        while not diagnose.cockpit_browser_pids(prof) and time.monotonic() < deadline:
+            time.sleep(0.3)
+        assert diagnose.cockpit_browser_pids(prof)
+        b = IDRBot(log=ActionLog(log_dir=tmp_path / "logs"), slow_mo=0, profile_dir=prof, files_dir=tmp_path / "files")
+        b.start()
+        assert b.first_page.evaluate("1 + 1") == 2
+        assert any(e["action"] == "closed_leftover" for e in b.log.entries)
+        assert other.poll() is None, "Chrome windows on other profiles are never touched"
+        b.close()
+    finally:
+        for p in (orphan, other):
+            if p.poll() is None:
+                p.kill()

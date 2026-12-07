@@ -61,8 +61,7 @@ class CockpitApp:
     # Start and loop ---------------------------------------------------------------------------------
     def start(self) -> None:
         self.bot.start()
-        pages = self.bot.context.pages
-        self.page = pages[0] if pages and pages[0].url in ("about:blank", "") else self.bot.context.new_page()
+        self.page = self.bot.first_page
         self.page.expose_binding("cockpit", self._on_screen)  # this tab only
         self.page.goto(UI_FILE.as_uri())
         self.page.on("close", lambda _: setattr(self, "done", True))

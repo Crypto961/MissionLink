@@ -84,8 +84,9 @@ def explain_launch_failure(exc: Exception, profile_dir: Path) -> str:
                 "(it stays on a blank page). The usual cause on work PCs is a Chrome policy from IT that blocks programs from "
                 "controlling Chrome; it can be set from the Google Admin console, so it may not show on this PC. "
                 "Double-click 'Check this PC.bat' and send the report to IT. Also close any other cockpit window first.")
-    if "user data directory is already in use" in raw.lower() or "existing browser session" in raw.lower():
-        return f"Another cockpit window is already open (profile {profile_dir}). Close it, then start again."
+    if ("user data directory is already in use" in raw.lower() or "existing browser session" in raw.lower()
+            or "has been closed" in raw.lower()):
+        return explain_disconnect(profile_dir)
     return f"Could not open {name}: {raw}"
 
 
@@ -104,6 +105,9 @@ def report() -> str:
     lines.append(f"Cockpit data folder: {config.STATE_DIR}")
     if "onedrive" in str(config.STATE_DIR).lower():
         lines.append("  WARNING: this folder is inside OneDrive. Set IDR_STATE_DIR to a local folder.")
+    from config import BROWSER_PROFILE_DIR
+    left = cockpit_browser_pids(BROWSER_PROFILE_DIR)
+    lines.append(f"Leftover cockpit Chrome windows: {len(left)}" + (" (the cockpit closes them at start)" if left else ""))
     pol = chrome_policies()
     lines.append("Chrome policies on this PC: " + (", ".join(f"{k}={v}" for k, v in sorted(pol.items())) if pol else "none found in the registry"))
     for b in blocking_policies(pol):
@@ -130,3 +134,95 @@ def report() -> str:
     except Exception as exc:
         lines.append("  FAILED: " + explain_launch_failure(exc, Path(".")))
     return "\n".join(lines)
+
+
+# Leftover cockpit windows ------------------------------------------------------------------------
+def _norm_path(p: str) -> str:
+    return os.path.normcase(os.path.normpath(p.strip().strip('"')))
+
+
+def cockpit_browser_pids(profile_dir: Path) -> list[int]:
+    """Chrome processes started on the cockpit's own profile folder (never the person's own Chrome)."""
+    target = _norm_path(str(profile_dir))
+    found: list[int] = []
+    if os.name == "nt":
+        import csv
+        import io
+        import subprocess
+        # No double quotes in the command, so Windows argument quoting cannot break it.
+        ps = ("Get-CimInstance Win32_Process -Filter 'Name=''chrome.exe'' or Name=''msedge.exe''' | "
+              "Select-Object ProcessId,CommandLine | ConvertTo-Csv -NoTypeInformation")
+        try:
+            out = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True, text=True,
+                                 timeout=20, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+        except (OSError, subprocess.SubprocessError):
+            return []
+        rows = csv.DictReader(io.StringIO(out))
+        procs = [(int(r["ProcessId"]), r.get("CommandLine") or "") for r in rows if r.get("ProcessId", "").isdigit()]
+    else:
+        procs = []
+        for d in Path("/proc").iterdir() if Path("/proc").exists() else []:
+            if d.name.isdigit():
+                try:
+                    procs.append((int(d.name), (d / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="ignore")))
+                except OSError:
+                    continue
+    for pid, cmd in procs:
+        value = user_data_dir_of(cmd)
+        if value and _norm_path(value) == target and pid != os.getpid():
+            found.append(pid)
+    return found
+
+
+def user_data_dir_of(cmd: str) -> str:
+    """The --user-data-dir of a command line, also when Windows quoted it ("--user-data-dir=C:\\A B\\p")."""
+    import re as _re
+    i = cmd.find("--user-data-dir=")
+    if i < 0:
+        return ""
+    rest = cmd[i + len("--user-data-dir="):]
+    if rest.startswith('"'):
+        return rest[1:].split('"', 1)[0]
+    if i > 0 and cmd[i - 1] == '"':
+        return rest.split('"', 1)[0]
+    return _re.split(r"\s+--|\s+(?=[a-z]+:)", rest, maxsplit=1)[0].strip()
+
+
+def close_leftover_windows(profile_dir: Path) -> int:
+    """Closes Chrome windows left open on the cockpit profile by an earlier start. Returns how many."""
+    pids = cockpit_browser_pids(profile_dir)
+    for pid in pids:
+        try:
+            if os.name == "nt":
+                import subprocess
+                subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, timeout=15,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            else:
+                import signal
+                os.kill(pid, signal.SIGKILL)
+        except (OSError, Exception):
+            continue
+    if pids:
+        import time
+        deadline = time.time() + 10
+        while time.time() < deadline and cockpit_browser_pids(profile_dir):
+            time.sleep(0.3)
+        for lock in ("SingletonLock", "SingletonSocket", "SingletonCookie", "lockfile"):
+            try:
+                (profile_dir / lock).unlink()
+            except OSError:
+                pass
+    return len(pids)
+
+
+def explain_disconnect(profile_dir: Path) -> str:
+    """Chrome started, then the cockpit lost it at once (it handed over to another window, or restarted itself)."""
+    if cockpit_browser_pids(profile_dir):
+        return ("Chrome handed the cockpit's window to another Chrome window that uses the cockpit profile and could not "
+                "be closed. Close all Chrome windows titled with about:blank, then start again.")
+    pol = chrome_policies()
+    hints = [h for k, h in (("BrowserSignin", "BrowserSignin (Chrome sign-in is forced)"),
+                            ("CloudManagementEnrollmentToken", "Chrome is enrolled in cloud management")) if k in pol]
+    return ("Chrome opened and then closed the cockpit's connection right away (it restarted itself or another program "
+            "closed it). " + ("This PC has: " + "; ".join(hints) + ". " if hints else "") +
+            "Double-click 'Check this PC.bat' and send the report to IT.")

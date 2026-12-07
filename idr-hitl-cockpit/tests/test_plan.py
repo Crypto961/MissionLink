@@ -106,3 +106,18 @@ def test_sandbox_and_state_folder_defaults():
     if os.name == "nt":
         assert config.CHROME_SANDBOX and "IDR-Cockpit" in str(config.STATE_DIR)
     assert config.BROWSER_PROFILE_DIR.parent == config.STATE_DIR and config.FILES_DIR.parent.parent == config.STATE_DIR
+
+
+@pytest.mark.parametrize("cmd,expected", [
+    (r'C:\chrome.exe --disable-sync "--user-data-dir=C:\Users\First Last\AppData\Local\IDR-Cockpit\browser_profile" --remote-debugging-pipe about:blank',
+     r"C:\Users\First Last\AppData\Local\IDR-Cockpit\browser_profile"),
+    (r"C:\chrome.exe --user-data-dir=C:\Users\me\Desktop\idr\browser_profile --remote-debugging-pipe about:blank",
+     r"C:\Users\me\Desktop\idr\browser_profile"),
+    (r'chrome --user-data-dir="C:\A B\p" --x', r"C:\A B\p"),
+    ("/opt/chrome --user-data-dir=/tmp/x/p --headless=new about:blank", "/tmp/x/p"),
+    ("/opt/chrome --type=renderer --user-data-dir=/tmp/x/p", "/tmp/x/p"),
+    ("chrome --no-first-run about:blank", ""),
+])
+def test_finds_the_profile_of_a_chrome_command_line(cmd, expected):
+    from diagnose import user_data_dir_of
+    assert user_data_dir_of(cmd) == expected

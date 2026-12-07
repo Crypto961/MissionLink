@@ -242,7 +242,8 @@ CHROME_PRIVACY_ARGS = [
     "--no-pings",
     "--disk-cache-size=1",           # keep no copies of portal pages on disk
     "--no-first-run", "--no-default-browser-check",
-    "--disable-features=Translate,AutofillServerCommunication,OptimizationHints,MediaRouter,OptimizationGuideModelDownloading",
+    # No --disable-features here: Chrome keeps only the last one, which would undo Playwright's own list.
+    # Translate and autofill are off through CHROME_PRIVACY_PREFS instead.
 ]
 CHROME_PRIVACY_PREFS = {
     "spellcheck": {"use_spelling_service": False},          # Enhanced spell check sends typed text to Google
@@ -334,6 +335,10 @@ class IDRBot:
 
         self.state = BotState.LAUNCHING
         self.profile_dir.mkdir(parents=True, exist_ok=True)
+        from diagnose import close_leftover_windows, explain_disconnect
+        closed = close_leftover_windows(self.profile_dir)  # a cockpit window left open by an earlier start
+        if closed:
+            self.log("closed_leftover", f"{closed} leftover cockpit browser process(es)")
         self._pw = sync_playwright().start()
         harden_profile(self.profile_dir)
         options: dict[str, Any] = {
@@ -359,7 +364,19 @@ class IDRBot:
             self._pw.stop()
             self._pw = None
             raise BotError(explain_launch_failure(exc, self.profile_dir)) from exc
-        self.log("browser_started", f"{channel}, cockpit profile, slow_mo={self.slow_mo}ms")
+        # The first tab proves the connection holds (Chrome can hand over to another window and quit).
+        try:
+            pages = self.context.pages
+            self.first_page = pages[0] if pages else self.context.new_page()
+            self.first_page.evaluate("1")
+        except Exception as exc:
+            try:
+                self._pw.stop()
+            except Exception:
+                pass
+            self.context = self._pw = None
+            raise BotError(explain_disconnect(self.profile_dir)) from exc
+        self.log("browser_started", f"{channel}, cockpit profile, sandbox {'on' if config.CHROME_SANDBOX else 'off'}, slow_mo={self.slow_mo}ms")
         self.context.set_default_timeout(config.ACTION_TIMEOUT_MS)
         self.context.set_default_navigation_timeout(config.NAVIGATION_TIMEOUT_MS)
         self.context.expose_binding("idrCockpit", self._on_overlay)
