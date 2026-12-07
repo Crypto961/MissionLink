@@ -7,6 +7,12 @@ echo   IDR Cockpit - US desk co-pilot
 echo   ------------------------------
 echo.
 
+rem 0. Portable copy: Python and the packages are inside the runtime folder. Nothing to install.
+if exist "runtime\python.exe" (
+  set "VPY=runtime\python.exe"
+  goto browser
+)
+
 rem 1. Find Python 3.11 or newer
 set "PY="
 py -3 -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)" >nul 2>nul && set "PY=py -3"
@@ -27,6 +33,7 @@ if errorlevel 1 (
   copy /y requirements.txt ".venv\requirements.installed" >nul
 )
 
+:browser
 rem 3. The bot uses your installed Google Chrome (or Microsoft Edge, with "Start IDR Cockpit with Edge.bat").
 rem    It uses its own cockpit profile. No browser is downloaded.
 if /i "%IDR_BROWSER_CHANNEL%"=="msedge" goto edgecheck
