@@ -8,8 +8,8 @@ if not exist ".venv\Scripts\python.exe" (
   goto end
 )
 echo.
-echo   Checking Chrome and its settings on this PC. Nothing is sent anywhere.
-echo   A Chrome window may open and close by itself.
+echo   Checking Chrome, Edge and their settings on this PC. Nothing is sent anywhere.
+echo   Browser windows may open and close by themselves (up to a minute each).
 echo.
 if not exist "%LOCALAPPDATA%\IDR-Cockpit" mkdir "%LOCALAPPDATA%\IDR-Cockpit"
 ".venv\Scripts\python.exe" cockpit.py --check > "%LOCALAPPDATA%\IDR-Cockpit\check-report.txt" 2>&1

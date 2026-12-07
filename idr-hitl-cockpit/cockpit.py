@@ -238,6 +238,7 @@ class CockpitApp:
         return {
             "demo": self.demo, "studioUrl": self.studio_url_live, "portalUrl": self.portal_url_live,
             "askPortal": not self.demo and not self.portal_confirmed, "portalHost": self.bot.portal_host or "",
+            "browser": {"chrome": "Chrome", "msedge": "Edge"}.get(config.BROWSER_CHANNEL, "Chromium"),
             "connected": bool(hello), "who": f"{hello.email} ({hello.role})" if hello else "",
             "nipMethods": hello.nip_methods if hello else [], "queue": self.queue,
             "bot": self.bot.status(), "pdf": {"name": self.pdf[0], "kb": len(self.pdf[1]) // 1024} if self.pdf else None,
@@ -268,7 +269,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(report())
         return 0
     purge_local_files()  # documents left by a cockpit that was closed mid-dispute; old logs
-    print("IDR Cockpit is running in its Chrome window. Close that window (or this one) to stop.")
+    from diagnose import browser_name
+    print(f"IDR Cockpit is starting in {browser_name(config.BROWSER_CHANNEL)}. Close that window (or this one) to stop.")
     app = CockpitApp(demo=args.demo)
     try:
         app.run()

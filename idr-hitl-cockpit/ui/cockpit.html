@@ -56,7 +56,7 @@
 </head>
 <body>
 <header>
-  <span class="n">IDR Cockpit</span><span class="pill">US desk co-pilot</span><span class="pill demo hide" id="demo-pill">DEMO</span>
+  <span class="n">IDR Cockpit</span><span class="pill">US desk co-pilot</span><span class="pill demo hide" id="demo-pill">DEMO</span><span class="pill" id="browser-pill" style="background:rgba(255,255,255,.18)"></span>
   <div class="seg" role="group" aria-label="Mode"><button id="m-live" class="on">Live</button><button id="m-demo">Demo</button></div>
   <span class="who"><span id="portal-site">Portal: not set</span> <button class="link" id="change-portal">Change</button> · <span id="who">Prep Studio: not connected</span></span>
 </header>
@@ -195,6 +195,7 @@
     $('ndate').max = s.today;
     $('m-live').classList.toggle('on', !s.demo); $('m-demo').classList.toggle('on', s.demo);
     $('demo-pill').classList.toggle('hide', !s.demo);
+    $('browser-pill').textContent = s.browser || '';
     var asking = !!s.askPortal;
     if (asking && $('ask').classList.contains('hide')) { $('ask-url').value = s.portalUrl || ''; setTimeout(function () { $('ask-url').focus(); }, 0); }
     $('ask').classList.toggle('hide', !asking);

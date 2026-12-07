@@ -27,17 +27,29 @@ if errorlevel 1 (
   copy /y requirements.txt ".venv\requirements.installed" >nul
 )
 
-rem 3. The bot uses your installed Google Chrome (its own cockpit profile). No browser is downloaded.
+rem 3. The bot uses your installed Google Chrome (or Microsoft Edge, with "Start IDR Cockpit with Edge.bat").
+rem    It uses its own cockpit profile. No browser is downloaded.
+if /i "%IDR_BROWSER_CHANNEL%"=="msedge" goto edgecheck
 set "CHROME="
 if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" set "CHROME=1"
 if exist "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" set "CHROME=1"
 if exist "%LocalAppData%\Google\Chrome\Application\chrome.exe" set "CHROME=1"
 if not defined CHROME goto nochrome
+goto browserok
+
+:edgecheck
+set "EDGE="
+if exist "%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe" set "EDGE=1"
+if exist "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" set "EDGE=1"
+if not defined EDGE goto noedge
+echo   Using Microsoft Edge.
+
+:browserok
 
 rem 4. Start the cockpit: it opens in its own Chrome window. Nothing listens on the network.
 echo.
-echo   The IDR Cockpit opens in a Chrome window.
-echo   Keep this window open while you work. Closing the cockpit's Chrome window stops it.
+echo   The IDR Cockpit opens in its own browser window.
+echo   Keep this window open while you work. Closing the cockpit's browser window stops it.
 echo.
 "%VPY%" cockpit.py %*
 if errorlevel 1 goto fail
@@ -48,6 +60,12 @@ echo   Python 3.11 or newer is not installed.
 echo   Install it from https://www.python.org/downloads/ and tick "Add python.exe to PATH",
 echo   or run:  winget install Python.Python.3.12
 echo   Then double-click this file again.
+echo.
+pause
+goto end
+
+:noedge
+echo   Microsoft Edge is not installed on this PC. Use "Start IDR Cockpit.bat" (Google Chrome) instead.
 echo.
 pause
 goto end

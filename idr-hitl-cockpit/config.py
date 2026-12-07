@@ -83,13 +83,15 @@ OPERATOR_POLL_MS = _env_int("IDR_OPERATOR_POLL_MS", 1000)
 STUDIO_CALL_TIMEOUT_MS = _env_int("IDR_STUDIO_CALL_TIMEOUT_MS", 120 * 1000)
 
 # Browser -----------------------------------------------------------------------------------------
-BROWSER_PROFILE_DIR = Path(_env("IDR_BROWSER_PROFILE", str(STATE_DIR / "browser_profile")))
 SLOW_MO_MS = _env_int("IDR_SLOW_MO_MS", 150)
 # Production is always headed. Tests and CI set IDR_HEADLESS=1.
 HEADLESS = _env_bool("IDR_HEADLESS", False)
 # "chrome" (default): your installed Google Chrome, with the cockpit's own profile folder. Nothing is downloaded.
-# "msedge": installed Microsoft Edge. "chromium": Playwright's Chromium (needs `playwright install chromium`).
+# "msedge": installed Microsoft Edge (Start IDR Cockpit with Edge.bat sets this). "chromium": Playwright's Chromium (needs `playwright install chromium`).
 BROWSER_CHANNEL = _env("IDR_BROWSER_CHANNEL", "chrome").strip().lower()
+# Chrome and Edge each get their own cockpit profile folder (their profiles are not interchangeable).
+BROWSER_PROFILE_DIR = Path(_env("IDR_BROWSER_PROFILE", str(STATE_DIR / (
+    "browser_profile" if BROWSER_CHANNEL == "chrome" else f"browser_profile_{BROWSER_CHANNEL}"))))
 # Optional path to a Chromium binary (overrides the channel).
 CHROMIUM_EXECUTABLE = _env("IDR_CHROMIUM_EXECUTABLE", "") or None
 VIEWPORT = {"width": 1400, "height": 900}

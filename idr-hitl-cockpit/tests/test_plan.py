@@ -121,3 +121,27 @@ def test_sandbox_and_state_folder_defaults():
 def test_finds_the_profile_of_a_chrome_command_line(cmd, expected):
     from diagnose import user_data_dir_of
     assert user_data_dir_of(cmd) == expected
+
+
+def test_edge_failures_point_to_it_not_around_it(monkeypatch, tmp_path):
+    import diagnose
+    monkeypatch.setattr(diagnose, "browser_policies", lambda ch: {"DeveloperToolsAvailability": 2} if ch == "msedge" else {})
+    monkeypatch.setattr(diagnose, "browser_paths", lambda ch: [tmp_path / f"{ch}.exe"])
+    msg = diagnose.explain_launch_failure(TimeoutError("Timeout 45000ms exceeded."), tmp_path, "msedge")
+    assert msg.startswith("Microsoft Edge opened") and "DeveloperToolsAvailability = 2" in msg and "with Edge.bat" not in msg
+    monkeypatch.setattr(diagnose, "chrome_policies", lambda: {})
+    monkeypatch.setattr(diagnose, "chrome_paths", lambda: [tmp_path / "chrome.exe"])
+    msg = diagnose.explain_launch_failure(TimeoutError("Timeout 45000ms exceeded."), tmp_path, "chrome")
+    assert "Start IDR Cockpit with Edge.bat" in msg and "ask IT first" in msg
+
+
+def test_each_browser_has_its_own_profile(monkeypatch):
+    import importlib
+    monkeypatch.setenv("IDR_BROWSER_CHANNEL", "msedge")
+    edge_cfg = importlib.reload(config)
+    try:
+        assert edge_cfg.BROWSER_PROFILE_DIR.name == "browser_profile_msedge"
+    finally:
+        monkeypatch.delenv("IDR_BROWSER_CHANNEL")
+        importlib.reload(config)
+    assert config.BROWSER_PROFILE_DIR.name == "browser_profile"

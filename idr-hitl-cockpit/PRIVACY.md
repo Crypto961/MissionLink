@@ -69,6 +69,15 @@ Why not your everyday Chrome profile: Chrome does not allow automation of the pr
 and it would give the bot your other tabs and accounts. Sign in to the cockpit profile with the same
 Workspace account; your organization's Chrome policies apply to it once you sign in.
 
+## If Microsoft Edge is used instead of Chrome
+
+"Start IDR Cockpit with Edge.bat" runs the cockpit in the installed Microsoft Edge, with its own profile
+folder and the same settings turned off as for Chrome. Edge also has Microsoft cloud features that can
+receive page content or typed text: **Microsoft Editor** (spelling and grammar), **Copilot / sidebar**,
+**shopping**, and **diagnostic data**. The cockpit cannot turn all of these off reliably. Before Edge is
+used with real disputes, IT should confirm Edge is approved for PHI (for example under your Microsoft 365
+agreement) and turn those features off by policy.
+
 ## Not PHI, but leaves the PC (setup only)
 
 - First start downloads Python packages from PyPI (software only).
@@ -85,4 +94,5 @@ Workspace account; your organization's Chrome policies apply to it once you sign
 - [ ] Never paste real dispute data into email, chat, tickets or AI tools (including AI assistants
       used to build or support this software). Use the Demo mode or synthetic data for support.
 - [ ] When a PC is reassigned, delete `%LOCALAPPDATA%\IDR-Cockpit` (profile, sign-in cookies, logs).
-- [ ] If IT blocks programs from controlling Chrome, IT decides whether to allow it for the cockpit.
+- [ ] If IT blocks programs from controlling Chrome, IT decides whether to allow it for the cockpit, or whether
+      Edge may be used instead (with Microsoft Editor, Copilot, shopping and diagnostic data off).

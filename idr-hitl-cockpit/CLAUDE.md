@@ -54,7 +54,8 @@ fills its empty fields from IDR Prep Studio. It never clicks a button or a link.
 4. A plan with problems (`plan_problems`), or a dispute not Ready / not open yet, fills nothing.
 5. Production runs headed with `launch_persistent_context` on `STATE_DIR/browser_profile` (Google and portal
    sign-in persist), with Chrome's sandbox on (`chromium_sandbox`; off only as root on Linux). `IDR_HEADLESS=1`
-   is for tests only. Never bypass an IT Chrome policy (e.g. by switching browsers) on the user's behalf.
+   is for tests only. Never work around an IT browser policy on the user's behalf. Edge (`IDR_BROWSER_CHANNEL=msedge`,
+   `Start IDR Cockpit with Edge.bat`) is offered only as an IT-approved alternative; Playwright's own Chromium is not offered.
 6. The portal is asked at every start (any https site, `check_portal_url`; http refused). The bot fills,
    shows its panel and accepts panel events only on that session's site (`IDRBot.portal_host`,
    `is_portal_url`), never other tabs. Prep Studio only on `script.google.com`; `file://` only for demo pages.
