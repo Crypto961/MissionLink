@@ -13,6 +13,13 @@ and the compliance checklist.
 
 ## Start it (Windows)
 
+**Portable package (recommended): no Python needed.** `IDR-Cockpit-Portable.zip` carries its own Python
+(the official Windows build, signed by the Python Software Foundation) and its packages in the
+`runtime` folder. Nothing is installed on the PC and no administrator rights are needed. Unzip it to
+a local folder and double-click **Start IDR Cockpit.bat**. To update, delete the folder and unzip the new one.
+
+**Regular package:** the same files without `runtime`. It needs Python 3.11 or newer and sets itself up on first start:
+
 1. Unzip the folder anywhere (for example your Desktop).
 2. Double-click **Start IDR Cockpit.bat**.
    - The first time it sets itself up (a few minutes). Later it starts in seconds.

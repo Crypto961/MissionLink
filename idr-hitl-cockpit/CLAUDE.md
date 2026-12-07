@@ -18,6 +18,8 @@ fills its empty fields from IDR Prep Studio. It never clicks a button or a link.
 - Tests: `pytest` (headed) · `IDR_HEADLESS=1 pytest` (no display) · `pytest -m "not browser"`
 - In a container without Playwright's browser build: `IDR_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`
 - Regenerate demo data from the real Prep Studio code: `node tools/prep_studio_sim.js`
+- Portable Windows zip (own Python, no install): `python tools/build_portable.py` (the launchers use
+  `runtime\python.exe` when present). Never commit the zip.
 - Map real portal selectors: `python -m playwright codegen --user-data-dir=./browser_profile <portal url>`
 
 ## Layout
