@@ -8,8 +8,8 @@ fills its empty fields from IDR Prep Studio. It never clicks a button or a link.
 ## Stack
 - Python 3.11+, Playwright sync API driving the installed Google Chrome (own hardened profile), Pydantic v2, pytest.
 - UI: `ui/cockpit.html`, a local page in the bot's Chrome window. No web server, no open port, no Streamlit.
-- Data source: IDR Prep Studio (Google Apps Script web app, v4.2+), read through `google.script.run` in
-  the bot's own signed-in tab. No database, no API keys. Node is only needed to regenerate demo data.
+- Data sources: IDR Prep Studio (Google Apps Script web app, v4.2+), read through `google.script.run` in
+  the bot's own signed-in tab; and the local ledger database (`ledger.py`, read-only). No API keys. Node is only needed to regenerate demo data.
 
 ## Commands
 - Windows users: double-click `Start IDR Cockpit.bat` (sets up `.venv` on first run, then starts).
@@ -28,6 +28,9 @@ fills its empty fields from IDR Prep Studio. It never clicks a button or a link.
   the program folder, which may be OneDrive-synced).
 - `diagnose.py`: explains a failed Chrome start (IT policies such as `RemoteDebuggingAllowed`); `cockpit.py --check`
   and `Check this PC.bat` print the local report.
+- `ledger.py`: the IDR portal back end's SQLite ledger (`config.LEDGER_DB_PATH`, default
+  `C:\idr_portal_db\idr_ledger.db`; if missing the cockpit asks: Windows file window or pasted path, remembered).
+  Opened read-only (`mode=ro`, `query_only`). Its values are never logged; the structure report has names only.
 - `models.py`: `FillPlan` (what `botFillPlan` returns) and `plan_problems` (pre-fill checks).
 - `prep_studio.py`: `PrepStudio` bridge. Only `config.PREP_STUDIO_FUNCTIONS` may be called.
 - `portal_selectors.py`: every portal DOM assumption (page headings, section titles, label aliases,

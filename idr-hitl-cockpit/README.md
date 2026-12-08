@@ -30,6 +30,14 @@ a local folder and double-click **Start IDR Cockpit.bat**. To update, delete the
 First time only: open **Settings** (step 1 on the cockpit page), paste the **Prep Studio web app URL**
 (the address you use for Prep Studio, ending in `/exec`) and click **Save settings**.
 
+## The ledger database
+
+At start the cockpit connects to the ledger file `C:\idr_portal_db\idr_ledger.db` (read-only: it
+never changes it). If the file is not there, it asks **Where is the ledger database?**: click
+**Choose the file…** (the Windows file window) or paste the full path, then **Use this file**. The
+choice is remembered. Under **Connect** you can see the ledger's tables, **Change file**, or save a
+**Structure report** (names only, no data) to send for support.
+
 ## File a dispute
 
 1. In the cockpit, click **Connect Prep Studio**. Prep Studio opens in the next tab.

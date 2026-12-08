@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import os
 import re
 import sys
 from collections import deque
@@ -46,6 +47,10 @@ class CockpitApp:
         self.notice: Optional[dict] = None
         self.busy = ""
         self.portal_confirmed = False  # asked at every start (Live mode)
+        self.ledger = None  # the ledger database, read-only (ledger.py)
+        self.ledger_error = ""
+        self.ledger_ask = False  # show the "choose the ledger file" question
+        self._ledger_cache: list[dict] = []
         self.done = False
         self._last = ""
 
@@ -59,7 +64,61 @@ class CockpitApp:
         return config.MOCK_PORTAL_URL if self.demo else self.portal_url_live
 
     # Start and loop ---------------------------------------------------------------------------------
+    def open_ledger(self) -> None:
+        """The ledger at the saved or default path. If it is not there, ask the person to choose the file."""
+        from ledger import open_configured
+        self.ledger, self.ledger_error = open_configured()
+        self.ledger_ask = self.ledger is None
+        if self.ledger:
+            self.log("ledger_connected", f"{self._read_ledger_tables()} table(s)")
+        else:
+            self.log("ledger_missing", "not at the saved path; asking the person", level="WARNING")
+
+    def _use_ledger(self, path: str) -> None:
+        from ledger import Ledger
+        path = path.strip().strip('"').strip()
+        if not path:
+            raise ValueError("Choose the ledger file, or paste its full path.")
+        new = Ledger(path)
+        if self.ledger:
+            self.ledger.close()
+        self.ledger, self.ledger_error, self.ledger_ask = new, "", False
+        config.save_settings({"IDR_LEDGER_DB": str(new.path)})  # remembered for next time
+        self.log("ledger_connected", f"{self._read_ledger_tables()} table(s)")
+        self.ok(f"Ledger connected (read-only): {new.path}")
+
+    def do_ledger_browse(self, data: dict) -> None:
+        from ledger import choose_file_dialog
+        start = str(config.LEDGER_DB_PATH.parent)
+        path = choose_file_dialog(start)
+        if not path:
+            raise ValueError("No file chosen. Choose the ledger file, or paste its full path." if os.name == "nt"
+                             else "The file window is only on Windows. Paste the full path of the ledger file.")
+        self._use_ledger(path)
+
+    def do_ledger_path(self, data: dict) -> None:
+        self._use_ledger(str(data.get("path", "")))
+
+    def do_ledger_skip(self, data: dict) -> None:
+        self.ledger_ask = False
+        self.ok("Working without the ledger for now. Choose it any time under Connect.")
+
+    def do_ledger_change(self, data: dict) -> None:
+        self.ledger_ask = True
+
+    def do_ledger_report(self, data: dict) -> None:
+        if not self.ledger:
+            raise ValueError("Connect the ledger first.")
+        out = config.STATE_DIR / "ledger-structure.txt"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(self.ledger.structure_report(), encoding="utf-8")
+        if os.name == "nt":
+            import subprocess
+            subprocess.Popen(["notepad", str(out)])
+        self.ok(f"Ledger structure saved (table and column names only, no data): {out}")
+
     def start(self) -> None:
+        self.open_ledger()
         self.bot.start()
         self.page = self.bot.first_page
         self.page.expose_binding("cockpit", self._on_screen)  # this tab only
@@ -78,6 +137,8 @@ class CockpitApp:
                 except Exception:
                     break
         finally:
+            if self.ledger:
+                self.ledger.close()
             self.bot.close()
 
     def step(self) -> None:
@@ -239,11 +300,27 @@ class CockpitApp:
             "demo": self.demo, "studioUrl": self.studio_url_live, "portalUrl": self.portal_url_live,
             "askPortal": not self.demo and not self.portal_confirmed, "portalHost": self.bot.portal_host or "",
             "browser": {"chrome": "Chrome", "msedge": "Edge"}.get(config.BROWSER_CHANNEL, "Chromium"),
+            "askLedger": self.ledger_ask and not self.demo,
+            "ledger": {"connected": bool(self.ledger), "path": str(self.ledger.path) if self.ledger else "",
+                       "defaultPath": str(config.LEDGER_DB_PATH), "error": self.ledger_error,
+                       "tables": self._ledger_tables()},
             "connected": bool(hello), "who": f"{hello.email} ({hello.role})" if hello else "",
             "nipMethods": hello.nip_methods if hello else [], "queue": self.queue,
             "bot": self.bot.status(), "pdf": {"name": self.pdf[0], "kb": len(self.pdf[1]) // 1024} if self.pdf else None,
             "notice": self.notice, "busy": self.busy, "today": date.today().isoformat(), "logs": list(self.logs)[-150:],
         }
+
+    def _ledger_tables(self) -> list[dict]:
+        return self._ledger_cache if self.ledger else []
+
+    def _read_ledger_tables(self) -> int:
+        """Read the table list once when the ledger connects (the screen redraws often)."""
+        try:
+            self._ledger_cache = [{"name": t.name, "kind": t.kind, "rows": t.rows, "columns": len(t.columns)}
+                                  for t in self.ledger.tables()]
+        except Exception:
+            self._ledger_cache = []
+        return len(self._ledger_cache)
 
     def render(self, force: bool = False) -> None:
         if self.page is None or self.page.is_closed():

@@ -61,6 +61,10 @@ PREP_STUDIO_FUNCTIONS = ("botHello", "botQueue", "botFillPlan", "botFileChunk", 
 PREP_STUDIO_API = 1
 
 # Portal ------------------------------------------------------------------------------------------
+# The ledger: the IDR portal back end's local database file. Opened read-only. If it is not at this
+# path, the cockpit asks the person to choose the file and remembers it.
+LEDGER_DB_PATH = Path(_env("IDR_LEDGER_DB", r"C:\idr_portal_db\idr_ledger.db"))
+
 # The portal is asked for at every start (any https website). This is only the last address used,
 # offered as the suggestion. The bot fills only on the site entered for the session.
 PORTAL_URL = _env("IDR_PORTAL_URL", "")

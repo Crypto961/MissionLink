@@ -42,6 +42,14 @@ refused). For that session the bot fills fields, shows its panel and accepts pan
 pages of the website entered**: not on other tabs, other sites, or sites a page links to. Check the
 address before you click Open the portal; the cockpit shows the site name in its header.
 
+## The ledger database
+
+The cockpit reads the IDR portal back end's ledger file on this PC (by default
+`C:\idr_portal_db\idr_ledger.db`; if it is elsewhere, the person chooses it once). It is opened
+**read-only**: the cockpit cannot change it. Nothing from it is sent anywhere or written to the
+activity log. The "Structure report" lists table and column names and row counts only, so it can be
+shared for support without sharing data.
+
 ## Local only
 
 - The cockpit screen is a local file shown in the bot's Chrome window. There is no web server and no

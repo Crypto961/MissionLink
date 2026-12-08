@@ -50,6 +50,9 @@
   .ask { position:fixed; inset:0; background:rgba(0,59,92,.45); display:flex; align-items:center; justify-content:center; z-index:20; }
   .ask-box { background:#fff; border-radius:14px; padding:22px 24px; width:min(560px, calc(100% - 32px)); box-shadow:0 20px 50px rgba(0,0,0,.25); }
   .ask-box h2 { font-size:18px; margin-bottom:6px; }
+  .ledger { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-top:12px; }
+  .ledger .ok { color:#047857; font-weight:600; } .ledger .bad { color:#9B1C1C; font-weight:600; }
+  button.link.dark { color:var(--text2); }
   button.link { background:none; border:0; color:#7FD3F2; font:inherit; font-size:12px; text-decoration:underline; cursor:pointer; padding:0; }
   @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
 </style>
@@ -60,6 +63,17 @@
   <div class="seg" role="group" aria-label="Mode"><button id="m-live" class="on">Live</button><button id="m-demo">Demo</button></div>
   <span class="who"><span id="portal-site">Portal: not set</span> <button class="link" id="change-portal">Change</button> · <span id="who">Prep Studio: not connected</span></span>
 </header>
+<div class="ask hide" id="ask-ledger"><div class="ask-box" role="dialog" aria-labelledby="ledger-title">
+  <h2 id="ledger-title">Where is the ledger database?</h2>
+  <p class="sub" id="ledger-why">The ledger file was not found.</p>
+  <div class="row"><button class="b" id="ledger-browse">Choose the file…</button>
+    <span class="muted">opens the Windows file window</span></div>
+  <label class="l" for="ledger-path">or paste the full path</label>
+  <div class="row"><input type="text" id="ledger-path" placeholder="C:\idr_portal_db\idr_ledger.db" autocomplete="off" spellcheck="false" style="flex:1">
+    <button class="b sec" id="ledger-use">Use this file</button></div>
+  <p class="muted" style="margin:10px 0 0">The cockpit opens the ledger read-only: it never changes it. Its data stays on this PC.
+    <button class="link dark" id="ledger-skip">Skip for now</button></p>
+</div></div>
 <div class="ask hide" id="ask"><div class="ask-box" role="dialog" aria-labelledby="ask-title">
   <h2 id="ask-title">Which website do you file on?</h2>
   <p class="sub">Paste the address of the portal page where you start the Notice of IDR Initiation (for example the IDR portal's Disputes page).
@@ -78,6 +92,12 @@
       <div class="row">
         <button class="b" id="connect">Connect Prep Studio</button>
         <button class="b sec" id="portal">Open the portal</button>
+      </div>
+      <div class="ledger" id="ledger-box">
+        <div class="row" style="justify-content:space-between"><b>Ledger database</b>
+          <span><button class="b small sec" id="ledger-report">Structure report</button> <button class="b small sec" id="ledger-change">Change file</button></span></div>
+        <div class="muted" id="ledger-status">Not connected.</div>
+        <div id="ledger-tables" class="muted"></div>
       </div>
       <details id="settings" style="margin-top:12px"><summary>Settings</summary>
         <label class="l" for="studio-url">Prep Studio web app URL</label>
@@ -161,6 +181,12 @@
   $('connect').onclick = function () { send('connect', { _busy: 'Connecting to Prep Studio… sign in to Google in the Prep Studio tab if it asks.' }); };
   $('portal').onclick = function () { send('portal', { _busy: 'Opening the portal…' }); };
   $('save-settings').onclick = function () { send('settings', { studio_url: $('studio-url').value }); };
+  $('ledger-browse').onclick = function () { send('ledger_browse', { _busy: 'Choose the ledger file in the Windows file window…' }); };
+  $('ledger-use').onclick = function () { send('ledger_path', { path: $('ledger-path').value }); };
+  $('ledger-path').onkeydown = function (e) { if (e.key === 'Enter') $('ledger-use').click(); };
+  $('ledger-skip').onclick = function () { send('ledger_skip'); };
+  $('ledger-change').onclick = function () { send('ledger_change'); };
+  $('ledger-report').onclick = function () { send('ledger_report'); };
   $('ask-go').onclick = function () { send('set_portal', { url: $('ask-url').value, _busy: 'Opening the portal…' }); };
   $('ask-url').onkeydown = function (e) { if (e.key === 'Enter') $('ask-go').click(); };
   $('ask-demo').onclick = function () { send('mode', { demo: true }); };
@@ -196,7 +222,18 @@
     $('m-live').classList.toggle('on', !s.demo); $('m-demo').classList.toggle('on', s.demo);
     $('demo-pill').classList.toggle('hide', !s.demo);
     $('browser-pill').textContent = s.browser || '';
-    var asking = !!s.askPortal;
+    var L = s.ledger || {};
+    var askingLedger = !!s.askLedger;
+    if (askingLedger && $('ask-ledger').classList.contains('hide')) { $('ledger-path').value = L.path || L.defaultPath || ''; }
+    $('ask-ledger').classList.toggle('hide', !askingLedger);
+    $('ledger-why').textContent = L.connected ? 'Connected now: ' + L.path + '. Choose another file to switch.' :
+      'The ledger file was not found at ' + (L.defaultPath || 'the saved path') + '. Choose the correct file.' + (L.error && L.error.indexOf('No file') !== 0 ? ' (' + L.error + ')' : '');
+    $('ledger-box').classList.toggle('hide', s.demo);
+    $('ledger-report').disabled = !L.connected || !!s.busy;
+    $('ledger-status').innerHTML = L.connected ? '<span class="ok">Connected, read-only</span> · ' + esc(L.path) :
+      '<span class="bad">Not connected</span>' + (L.error ? ' · ' + esc(L.error) : '');
+    $('ledger-tables').textContent = L.connected ? (L.tables || []).map(function (t) { return t.name + ' (' + (t.rows == null ? '?' : t.rows) + ')'; }).join(' · ') || 'No tables.' : '';
+    var asking = !!s.askPortal && !askingLedger;
     if (asking && $('ask').classList.contains('hide')) { $('ask-url').value = s.portalUrl || ''; setTimeout(function () { $('ask-url').focus(); }, 0); }
     $('ask').classList.toggle('hide', !asking);
     $('portal-site').textContent = s.demo ? 'Portal: local demo form' : (s.portalHost ? 'Portal: ' + s.portalHost : 'Portal: not set');
